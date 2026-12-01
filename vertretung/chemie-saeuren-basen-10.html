@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Säure-Base-Labor – Vertretung Jg. 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, Schullabor – kurze Sätze, große Tippflächen
+   IDEA: ein Laborpass mit 5 Stationen, die man abstempelt
+   PICTURE: die Stationen selbst – pH-Labor mit Becherglas und Neutralisation per Tropfen
+   COLOUR and TYPE: tiefes Violett-Blau, weiß, Akzent Sonnengelb; richtig = blau ✓, falsch = orange ✗; Indikatorfarben immer mit Wort; Atkinson Hyperlegible
+   LAYOUT: Kopfband mit Niveau-Schalter, Stationsleiste, eine Station pro Ansicht */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3fa,#100f22);--card:light-dark(#fff,#1b1a35);--ink:light-dark(#16142e,#ecebf8);
+--muted:light-dark(#4f4c6b,#b0aecb);--line:light-dark(#dcd9ec,#33315a);--deep:light-dark(#2a2160,#120e2e);
+--acc:#ffc93c;--ok:light-dark(#1d64c4,#7ab2ff);--okbg:light-dark(#e6f0fd,#16325a);
+--bad:light-dark(#b45300,#ffab5c);--badbg:light-dark(#fff1e3,#3d2610);--soft:light-dark(#ecebf7,#24224a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(26px,4vw,36px)}
+.top{background:var(--deep);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.top p{color:#d6d2f0;margin:0 0 16px;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.lvl{display:flex;background:#ffffff1a;border-radius:999px;padding:4px}
+.lvl button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.lvl button[aria-pressed=true]{background:var(--acc);color:#1a1640}
+.pbar{font-size:15px;color:#d6d2f0}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:18px;scrollbar-width:none}
+nav a{flex:none;color:#d6d2f0;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a .d{color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
+.view{display:none}.view.on{display:block}
+.lead{font-size:18px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:20px 0}
+.st{display:flex;flex-direction:column;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;text-decoration:none;color:var(--ink);min-height:150px}
+.st:hover,.st:focus-visible{border-color:var(--ok)}
+.st svg{width:54px;height:54px}.st b{font-size:19px}.st span{color:var(--muted);font-size:15px}
+.st .stamp{margin-top:auto;font-weight:700;color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,24px)}
+.merke{background:var(--soft);border-radius:14px;padding:14px 18px;margin:14px 0}
+.merke>b:first-child{display:block;margin-bottom:4px}
+.merke ul{margin:4px 0 0;padding-left:20px}
+.ws{border:2px dashed var(--line);border-radius:14px;padding:10px 16px;margin:14px 0}
+.ws summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.ws dl{margin:6px 0 4px}.ws dt{font-weight:700}.ws dd{margin:0 0 8px;color:var(--muted)}
+.task{font-weight:700;margin:0 0 10px}
+.op{background:var(--acc);color:#1a1640;border-radius:6px;padding:1px 7px;font-size:15px}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}.prog span{display:block;height:100%;background:var(--ok);transition:width .3s}
+.cnt{color:var(--muted);font-size:15px;margin:8px 0}
+.item{font-size:clamp(21px,3.2vw,27px);font-weight:700;background:var(--soft);border-radius:14px;padding:22px;text-align:center;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.opt,.btn{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:inherit;font-weight:700;padding:10px 16px;cursor:pointer;text-align:center}
+.opt:not(:disabled):hover{border-color:var(--ok)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok::before{content:"✓ "}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad::before{content:"✗ "}
+.opt:disabled{cursor:default;opacity:1}
+.btn.pri{background:var(--ok);border-color:var(--ok);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#081424}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#081424}}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fb{margin-top:12px}.fb p{border-radius:12px;padding:12px 16px;margin:0 0 10px}
+.okt{background:var(--okbg);border-left:6px solid var(--ok)}.badt{background:var(--badbg);border-left:6px solid var(--bad)}
+.tip{margin:0 0 12px}.tip summary{cursor:pointer;font-weight:700;color:var(--ok);min-height:40px;display:flex;align-items:center}
+.fin{text-align:center;padding:10px}.fin .big{font-size:32px;font-weight:700;margin:6px 0}
+.fin .btn{margin:6px}
+.beaker{width:100%;max-width:340px;display:block;margin:0 auto}
+.phout{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0 4px}
+.phout big{font-size:clamp(34px,6vw,46px);font-weight:700;line-height:1;white-space:nowrap}
+.phout span{font-size:22px;font-weight:700}
+.scale{position:relative;height:30px;border-radius:9px;margin:14px 0 4px;background:linear-gradient(90deg,#d7263d,#f0682a,#f9ad1f,#d4d62a,#7cc242,#1c9a9a,#1f7fc4,#4a47a8,#6a2c8c)}
+.scale i{position:absolute;top:-6px;width:6px;height:42px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card);transition:left .2s}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--muted)}.ticks span{position:absolute;transform:translateX(-50%)}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.zones{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ok)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.info{background:var(--soft);border-radius:14px;padding:12px 16px;margin:12px 0}
+.legend{font-size:15px;color:var(--muted);text-align:center;margin:6px 0 0}
+.ctlrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pass td,.pass th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}.pass td:last-child,.pass th:last-child{text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+.name{font:inherit;font-size:18px;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);width:min(100%,320px)}
+.teach{margin-top:34px}.teach summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.small{font-size:15px;color:var(--muted)}
+.eq{font-size:clamp(17px,2.6vw,21px);font-weight:700;text-align:center;background:var(--card);border-radius:10px;padding:10px;margin:8px 0;white-space:nowrap;overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.prog span,.scale i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>Säure-Base-Labor</h1>
+      <p>Vier Stationen und ein Abschluss-Check. Arbeite in deinem Tempo. Am Ende zeigst du deinen Laborpass.</p>
+    </div>
+    <div>
+      <div class="lvl" role="group" aria-label="Niveau wählen">
+        <button id="lv-basis" aria-pressed="true">Basis</button>
+        <button id="lv-erw" aria-pressed="false">Erweitert</button>
+      </div>
+      <p class="pbar" id="pbar" style="margin:8px 0 0;text-align:right"></p>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Stationen"></nav>
+</header>
+
+<main>
+<section class="view" id="v-start">
+  <h2>So funktioniert's</h2>
+  <p class="lead">Wähle oben dein Niveau. <b>Basis</b> gibt dir Tipps und einen Wortspeicher. <b>Erweitert</b> hat mehr und schwierigere Aufgaben. Du kannst jederzeit wechseln.</p>
+  <div class="grid" id="hub"></div>
+  <details class="teach box">
+    <summary>Für die Lehrkraft</summary>
+    <table class="pass"><thead><tr><th>Phase</th><th>Inhalt</th><th>Zeit</th></tr></thead><tbody>
+      <tr><td>Start</td><td>Niveau wählen, Ablauf erklären</td><td>5 Min.</td></tr>
+      <tr><td>Station 1</td><td>Sauer, neutral oder alkalisch? Stoffe aus dem Alltag</td><td>8 Min.</td></tr>
+      <tr><td>Station 2</td><td>pH-Skala und Universalindikator, Ionen-Modell</td><td>10 Min.</td></tr>
+      <tr><td>Station 3</td><td>Neutralisation Salzsäure + Natronlauge</td><td>10 Min.</td></tr>
+      <tr><td>Station 4</td><td>Sicherer Umgang mit Säuren und Laugen</td><td>6 Min.</td></tr>
+      <tr><td>Check</td><td>Abschluss-Quiz, Laborpass zeigen (optional Kahoot)</td><td>6 Min.</td></tr>
+    </tbody></table>
+    <p class="small">KLP NW Gesamtschule Sek I, Chemie, Inhaltsfeld 7 „Säuren und Basen“: Beispiele für saure und alkalische Lösungen nennen und Eigenschaften beschreiben (UF1); Säuren/Basen als Stoffe einordnen, deren Lösungen H⁺- bzw. OH⁻-Ionen enthalten (UF3); Bedeutung der pH-Skala erklären (UF1); mit Indikatoren Säuren und Basen nachweisen (E3, E5, E6); Neutralisation mit Reaktionsgleichungen erklären und Salze benennen (K7, E8); Risiken abwägen und Sicherheitsmaßnahmen einhalten (B3). Das Ionen- und Tropfenmodell ist bewusst vereinfacht. Es werden keine Namen oder Ergebnisse gespeichert; nur der Fortschritt bleibt im Browser des iPads.</p>
+  </details>
+</section>
+
+<section class="view" id="v-alltag">
+  <h2>Station 1: Sauer, neutral oder alkalisch?</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Viele Flüssigkeiten aus dem Alltag sind <b>sauer</b> oder <b>alkalisch</b>. Reines Wasser ist <b>neutral</b>.</p>
+      <div class="merke"><b>Merke</b>
+        <ul><li><b>Saure Lösungen:</b> z.&nbsp;B. Zitronensaft, Essig, Cola. Sie schmecken sauer – aber im Labor wird nie probiert!</li>
+        <li><b>Alkalische Lösungen (Laugen):</b> z.&nbsp;B. Seifenlauge, Abflussreiniger. Sie fühlen sich seifig an und können ätzen.</li>
+        <li><b>Neutral:</b> weder sauer noch alkalisch, z.&nbsp;B. reines Wasser.</li></ul></div>
+      <details class="ws"><summary>Wortspeicher</summary><dl>
+        <dt>Lösung</dt><dd>Ein Stoff ist in Wasser verteilt, z.&nbsp;B. Salz in Wasser.</dd>
+        <dt>alkalisch</dt><dd>Das Gegenteil von sauer. Eine alkalische Lösung heißt auch Lauge.</dd>
+        <dt>ätzend</dt><dd>Der Stoff kann Haut und Augen verletzen.</dd></dl></details>
+    </div>
+    <div class="box">
+      <p class="task"><span class="op">Ordne zu</span> Ist die Lösung sauer, neutral oder alkalisch?</p>
+      <div id="a-alltag"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-ph">
+  <h2>Station 2: Die pH-Skala</h2>
+  <p class="lead">Der <b>pH-Wert</b> zeigt, wie sauer oder alkalisch eine Lösung ist. Ein <b>Indikator</b> zeigt es mit seiner Farbe an.</p>
+  <div class="two">
+    <div class="box">
+      <p class="task"><span class="op">Untersuche</span> Schiebe den Regler. Was passiert mit der Farbe und mit den Ionen?</p>
+      <svg class="beaker" id="phsvg" viewBox="0 0 300 290" role="img" aria-label="Becherglas mit Universalindikator"></svg>
+      <p class="legend">Kreis = H⁺-Ion (Wasserstoff-Ion) · Kästchen = OH⁻-Ion (Hydroxid-Ion) · Modell, vereinfacht</p>
+      <div class="phout" aria-live="polite"><big id="phval">pH 7</big><span id="phkind">neutral</span><span id="phcol" class="small" style="font-size:17px"></span></div>
+      <label for="ph" class="small">pH-Wert einstellen</label>
+      <input id="ph" type="range" min="0" max="14" step="1" value="7">
+      <div class="scale" aria-hidden="true"><i id="phmark"></i></div>
+      <div class="ticks" aria-hidden="true"><span style="left:0">0</span><span style="left:14.29%">2</span><span style="left:28.57%">4</span><span style="left:50%">7</span><span style="left:71.43%">10</span><span style="left:85.71%">12</span><span style="left:100%">14</span></div>
+      <div class="zones" aria-hidden="true"><span>← sauer</span><span>neutral</span><span>alkalisch →</span></div>
+      <div class="chips" id="phchips"></div>
+    </div>
+    <div>
+      <div class="merke"><b>Merke</b>
+        <ul><li><b>pH unter 7:</b> sauer. Je kleiner die Zahl, desto saurer.</li>
+        <li><b>pH 7:</b> neutral.</li>
+        <li><b>pH über 7:</b> alkalisch. Je größer die Zahl, desto stärker alkalisch.</li>
+        <li>Saure Lösungen enthalten viele <b>H⁺-Ionen</b>. Alkalische Lösungen enthalten viele <b>OH⁻-Ionen</b>.</li>
+        <li><b>Universalindikator</b> färbt sich: sauer rot bis gelb, neutral grün, alkalisch blau bis violett.</li></ul></div>
+      <details class="ws"><summary>Wortspeicher</summary><dl>
+        <dt>Indikator</dt><dd>Ein Farbstoff. Seine Farbe zeigt, ob eine Lösung sauer, neutral oder alkalisch ist.</dd>
+        <dt>Ion</dt><dd>Ein geladenes Teilchen. H⁺ ist positiv, OH⁻ ist negativ geladen.</dd>
+        <dt>Wasserstoff-Ion H⁺</dt><dd>Macht eine Lösung sauer.</dd>
+        <dt>Hydroxid-Ion OH⁻</dt><dd>Macht eine Lösung alkalisch.</dd></dl></details>
+      <div class="box"><p class="task"><span class="op">Nenne</span> Beantworte die Fragen.</p><div id="a-ph"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-neutral">
+  <h2>Station 3: Neutralisation</h2>
+  <p class="lead">Gibt man zu einer Säure genau passend eine Lauge, heben sich beide auf. Das nennt man <b>Neutralisation</b>.</p>
+  <div class="two">
+    <div class="box">
+      <p class="task"><span class="op">Führe durch</span> Im Becher ist Salzsäure mit Universalindikator. Tropfe Natronlauge dazu, bis die Lösung neutral ist (pH 7).</p>
+      <svg class="beaker" id="nsvg" viewBox="0 0 300 290" role="img" aria-label="Becherglas mit Salzsäure"></svg>
+      <p class="legend">Kreis = H⁺-Ion · Kästchen = OH⁻-Ion · Modell, vereinfacht</p>
+      <div class="phout" aria-live="polite"><big id="nval">pH 2,0</big><span id="nkind">sauer</span><span id="ncol" class="small" style="font-size:17px"></span></div>
+      <div class="info" id="ninfo"></div>
+      <div class="ctlrow">
+        <button class="btn pri" id="ndrop">+ 1 Tropfen Natronlauge</button>
+        <button class="btn" id="nback">− 1 Tropfen</button>
+        <button class="btn" id="ncheck">Prüfen</button>
+        <button class="btn" id="nreset">Neu starten</button>
+      </div>
+      <div class="fb" id="nfb" aria-live="polite"></div>
+    </div>
+    <div>
+      <div class="merke"><b>Merke</b>
+        <ul><li>Bei der Neutralisation reagieren <b>H⁺-Ionen</b> und <b>OH⁻-Ionen</b> zu <b>Wasser</b>.</li>
+        <li>Außerdem entsteht ein <b>Salz</b>. Aus Salzsäure und Natronlauge entsteht Kochsalz (Natriumchlorid).</li>
+        <li>Dabei wird Wärme frei.</li></ul>
+        <p class="eq">H⁺ + OH⁻ → H₂O</p>
+        <p class="eq" id="erweq" style="white-space:normal">Salzsäure + Natronlauge → Natriumchlorid + Wasser</p></div>
+      <details class="ws"><summary>Wortspeicher</summary><dl>
+        <dt>Salzsäure</dt><dd>Eine Säure. Sie entsteht, wenn sich Chlorwasserstoff (HCl) in Wasser löst.</dd>
+        <dt>Natronlauge</dt><dd>Eine Lauge. Sie entsteht, wenn sich Natriumhydroxid (NaOH) in Wasser löst.</dd>
+        <dt>Salz</dt><dd>Ein Stoff aus positiven und negativen Ionen, z.&nbsp;B. Natriumchlorid (Na⁺ und Cl⁻).</dd>
+        <dt>Neutralpunkt</dt><dd>Der Moment, in dem die Lösung genau neutral ist.</dd></dl></details>
+      <div class="box"><p class="task"><span class="op">Erkläre</span> Beantworte die Fragen.</p><div id="a-neutral"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-sicher">
+  <h2>Station 4: Sicher im Labor</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Säuren und Laugen sind nützlich – aber viele sind <b>ätzend</b>. Darum gelten im Labor feste Regeln.</p>
+      <div class="merke"><b>Merke</b>
+        <ul><li>Immer <b>Schutzbrille</b> tragen.</li>
+        <li>Nie probieren, nie riechen wie an Essen.</li>
+        <li>Spritzer auf Haut oder in den Augen: <b>sofort mit viel Wasser spülen</b> und der Lehrkraft Bescheid sagen.</li>
+        <li>Beim Verdünnen: <b>Erst das Wasser, dann die Säure</b> – sonst kann es spritzen.</li>
+        <li>Das Gefahrenzeichen „Ätzwirkung“ zeigt Tropfen, die eine Hand und ein Metall angreifen.</li></ul></div>
+      <details class="ws"><summary>Wortspeicher</summary><dl>
+        <dt>verdünnen</dt><dd>Eine Lösung mit Wasser mischen, damit sie schwächer wird.</dd>
+        <dt>Gefahrenzeichen</dt><dd>Ein Bild auf der Flasche. Es warnt vor Gefahren.</dd></dl></details>
+    </div>
+    <div class="box">
+      <p class="task"><span class="op">Entscheide</span> Was ist richtig?</p>
+      <div id="a-sicher"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-check">
+  <h2>Abschluss-Check</h2>
+  <p class="lead">Zeig, was du gelernt hast. Lies jede Frage genau.</p>
+  <div class="box" style="max-width:760px"><div id="a-check"></div></div>
+</section>
+
+<section class="view" id="v-pass">
+  <h2>Dein Laborpass</h2>
+  <p class="lead">Zeige diese Seite am Ende der Stunde deiner Lehrkraft.</p>
+  <div class="box" style="max-width:760px">
+    <p><label for="nm"><b>Dein Vorname</b></label><br><input id="nm" class="name" autocomplete="off"></p>
+    <p class="small">Der Name wird nicht gespeichert.</p>
+    <table class="pass"><thead><tr><th>Station</th><th>Ergebnis</th></tr></thead><tbody id="ptab"></tbody></table>
+    <p id="plevel" class="small"></p>
+    <div class="merke"><b>Schon fertig? Profi-Aufgaben</b>
+      <ul><li><span class="op">Erkläre</span> deinem Nachbarn, warum man Sodbrennen mit einem Mittel aus der Apotheke „neutralisieren“ kann.</li>
+      <li><span class="op">Nenne</span> drei saure und drei alkalische Stoffe aus deinem Badezimmer oder deiner Küche.</li>
+      <li><span class="op">Wechsle</span> oben auf „Erweitert“ und löse die neuen Aufgaben.</li></ul></div>
+    <p><button class="btn" id="reset">Alles zurücksetzen</button></p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='saeurebase10-v1';
+let S={level:'basis',done:{},score:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const erw=()=>S.level==='erw';
+const num=x=>String(x).replace('.',',');
+
+const ICON={
+ alltag:'<svg viewBox="0 0 54 54"><circle cx="20" cy="30" r="15" fill="#f9ad1f" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="30" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M20 21v18M11 30h18M14 24l12 12M26 24 14 36" stroke="#fff" stroke-width="1.5"/><path d="M38 12h8v8l-3 4v22a3 3 0 0 1-6 0V24l-3-4v-8z" fill="#1f7fc4" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ ph:'<svg viewBox="0 0 54 54"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#d7263d"/><stop offset=".5" stop-color="#7cc242"/><stop offset="1" stop-color="#6a2c8c"/></linearGradient></defs><rect x="4" y="20" width="46" height="14" rx="5" fill="url(#g1)" stroke="currentColor" stroke-width="2.5"/><path d="M27 12v30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+ neutral:'<svg viewBox="0 0 54 54"><path d="M14 6h26M17 6v38a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5V6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M19 26h16v18a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3z" fill="#7cc242"/><path d="M27 0v8" stroke="#1f7fc4" stroke-width="3"/><circle cx="27" cy="14" r="3" fill="#1f7fc4"/></svg>',
+ sicher:'<svg viewBox="0 0 54 54"><path d="M6 24c0-6 5-10 11-10h20c6 0 11 4 11 10v4c0 6-5 10-11 10h-2l-4-6h-8l-4 6h-2C11 38 6 34 6 28z" fill="#ffc93c" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="26" r="5" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="26" r="5" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>',
+ check:'<svg viewBox="0 0 54 54"><rect x="8" y="5" width="38" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 20l4 4 8-8M16 36l4 4 8-8" fill="none" stroke="#1d64c4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 22h6M33 38h6" stroke="#ffc93c" stroke-width="3.5" stroke-linecap="round"/></svg>'
+};
+const ST=[
+ {id:'alltag',n:'1',s:'Alltag',t:'Sauer oder alkalisch?',d:'Stoffe aus dem Alltag ordnen'},
+ {id:'ph',n:'2',s:'pH-Skala',t:'Die pH-Skala',d:'Indikator und Ionen'},
+ {id:'neutral',n:'3',s:'Neutralisation',t:'Neutralisation',d:'Säure + Lauge → Salz + Wasser'},
+ {id:'sicher',n:'4',s:'Sicherheit',t:'Sicher im Labor',d:'Regeln für Säuren und Laugen'},
+ {id:'check',n:'5',s:'Check',t:'Abschluss-Check',d:'Teste dein Wissen'}
+];
+
+/* ---------- Inhalte ---------- */
+const ALLTAG=[
+ {t:'Zitronensaft',a:0,h:'Wie schmeckt eine Zitrone?',x:'Zitronensaft ist sauer (pH ≈ 2). Er enthält Citronensäure.'},
+ {t:'Essig',a:0,h:'Essig gibt man an Salat, damit er sauer schmeckt.',x:'Essig ist sauer (pH ≈ 3). Er enthält Essigsäure.'},
+ {t:'Cola',a:0,h:'Cola enthält eine Säure, die man nicht schmeckt, weil viel Zucker drin ist.',x:'Cola ist sauer (pH ≈ 2,5). Sie enthält Phosphorsäure.'},
+ {t:'destilliertes Wasser',a:1,h:'Reines Wasser ist weder sauer noch alkalisch.',x:'Reines Wasser ist neutral (pH 7).'},
+ {t:'Kochsalzlösung',a:1,h:'Salz ist entstanden, als sich Säure und Lauge aufgehoben haben.',x:'Kochsalzlösung ist neutral (pH 7).'},
+ {t:'Seifenlauge',a:2,h:'Das Wort „Lauge“ steckt schon im Namen.',x:'Seifenlauge ist alkalisch (pH ≈ 10).'},
+ {t:'Abflussreiniger',a:2,h:'Er enthält Natriumhydroxid und ist stark ätzend.',x:'Abflussreiniger ist stark alkalisch (pH ≈ 13–14).'},
+ {t:'Natron in Wasser',a:2,h:'Natron hilft gegen Sodbrennen, also gegen zu viel Säure.',x:'Natron-Lösung ist schwach alkalisch (pH ≈ 8).'},
+ {t:'Magensaft',a:0,e:1,x:'Magensaft ist stark sauer (pH ≈ 1–2). Er enthält Salzsäure.'},
+ {t:'Kaffee',a:0,e:1,x:'Kaffee ist schwach sauer (pH ≈ 5).'},
+ {t:'Blut',a:2,e:1,x:'Blut ist ganz schwach alkalisch (pH ≈ 7,4).'},
+ {t:'Meerwasser',a:2,e:1,x:'Meerwasser ist schwach alkalisch (pH ≈ 8).'},
+ {t:'Zuckerwasser',a:1,e:1,x:'Zuckerwasser ist neutral. Zucker bildet in Wasser keine H⁺- oder OH⁻-Ionen.'}
+];
+const PHQ=[
+ {t:'Welchen pH-Wert hat eine neutrale Lösung?',o:['0','7','14'],a:1,h:'Stell den Regler in die Mitte.',x:'Neutral ist pH 7.'},
+ {t:'Eine Lösung hat pH 2. Sie ist …',o:['stark sauer','neutral','stark alkalisch'],a:0,h:'Je kleiner die Zahl, desto …',x:'pH 2 ist stark sauer, z. B. Zitronensaft.'},
+ {t:'Eine Lösung hat pH 12. Sie ist …',o:['sauer','neutral','alkalisch'],a:2,h:'Über 7 ist …',x:'pH 12 ist alkalisch, z. B. Abflussreiniger.'},
+ {t:'Saure Lösungen enthalten viele …',o:['H⁺-Ionen (Wasserstoff-Ionen)','OH⁻-Ionen (Hydroxid-Ionen)','Zuckerteilchen'],a:0,h:'Stell den Regler auf pH 1 und schau in den Becher.',x:'Saure Lösungen enthalten viele H⁺-Ionen.'},
+ {t:'Was ist ein Indikator?',o:['ein Farbstoff, der sauer oder alkalisch anzeigt','eine starke Säure','ein Messbecher'],a:0,x:'Ein Indikator ist ein Farbstoff. Seine Farbe zeigt, ob eine Lösung sauer, neutral oder alkalisch ist.'},
+ {t:'Alkalische Lösungen enthalten viele …',o:['H⁺-Ionen','OH⁻-Ionen','Cl⁻-Ionen'],a:1,e:1,x:'Alkalische Lösungen enthalten viele Hydroxid-Ionen (OH⁻).'},
+ {t:'Lösung A hat pH 3, Lösung B hat pH 4. Wie viele H⁺-Ionen hat A im Vergleich zu B?',o:['gleich viele','doppelt so viele','10-mal so viele'],a:2,e:1,x:'Ein pH-Schritt bedeutet den Faktor 10. A enthält 10-mal so viele H⁺-Ionen wie B.'},
+ {t:'Warum leitet Salzsäure den elektrischen Strom?',o:['Sie enthält frei bewegliche Ionen.','Sie ist eine Flüssigkeit.','Sie ist sauer und warm.'],a:0,e:1,x:'In der Lösung gibt es frei bewegliche Ionen (H⁺ und Cl⁻). Sie transportieren die Ladung.'}
+];
+const NEQ=[
+ {t:'Was entsteht bei der Neutralisation von Salzsäure mit Natronlauge?',o:['Wasser und Kochsalz','Nur Säure','Sauerstoff'],a:0,h:'Lies die Wortgleichung im Merke-Kasten.',x:'Es entstehen Wasser und Kochsalz (Natriumchlorid).'},
+ {t:'Welche Ionen reagieren dabei miteinander zu Wasser?',o:['H⁺ und OH⁻','Na⁺ und Cl⁻','H⁺ und Cl⁻'],a:0,h:'Schau, welche Teilchen im Becher verschwinden.',x:'H⁺ + OH⁻ → H₂O'},
+ {t:'Du gibst Natronlauge zur Salzsäure. Was passiert mit dem pH-Wert?',o:['Er steigt.','Er sinkt.','Er bleibt gleich.'],a:0,h:'Beobachte die Zahl beim Tropfen.',x:'Der pH-Wert steigt, weil immer weniger H⁺-Ionen übrig sind.'},
+ {t:'Welche Farbe hat Universalindikator bei pH 7?',o:['rot','grün','violett'],a:1,x:'Bei pH 7 (neutral) ist Universalindikator grün.'},
+ {t:'Welche Reaktionsgleichung ist richtig?',o:['HCl + NaOH → NaCl + H₂O','HCl + NaOH → Na + Cl + H₂','NaCl + H₂O → HCl'],a:0,e:1,x:'HCl + NaOH → NaCl + H₂O. Es entstehen Natriumchlorid und Wasser.'},
+ {t:'Warum springt der pH-Wert kurz vor dem Neutralpunkt so stark?',o:['Jeder pH-Schritt ist der Faktor 10.','Die Lauge wird plötzlich stärker.','Der Indikator reagiert mit.'],a:0,e:1,x:'Die pH-Skala ist logarithmisch: Wenn fast alle H⁺-Ionen weg sind, ändert schon ein Tropfen viel.'},
+ {t:'Bei der Neutralisation wird Wärme frei. Die Reaktion ist …',o:['exotherm','endotherm'],a:0,e:1,x:'Exotherm heißt: Energie wird als Wärme abgegeben.'}
+];
+const SICHER=[
+ {t:'Warum trägst du beim Arbeiten mit Säuren eine Schutzbrille?',o:['Säuren und Laugen können die Augen verätzen.','Damit das Licht nicht blendet.','Nur weil es Vorschrift ist.'],a:0,x:'Ätzende Spritzer können die Augen schwer verletzen. Die Brille schützt.'},
+ {t:'Etwas Säure ist auf deine Hand gekommen. Was tust du?',o:['Abwischen und weiterarbeiten','Sofort mit viel Wasser spülen und Bescheid sagen','Mit Lauge neutralisieren'],a:1,h:'Was verdünnt die Säure am schnellsten?',x:'Sofort mit viel Wasser spülen und der Lehrkraft Bescheid sagen. Nie selbst mit Lauge „neutralisieren“.'},
+ {t:'Darfst du probieren, ob eine Lösung sauer schmeckt?',o:['Ja, ein kleiner Tropfen ist okay.','Nein, niemals.'],a:1,x:'Im Labor wird nie probiert. Zum Prüfen nimmt man einen Indikator.'},
+ {t:'Womit prüfst du sicher, ob eine Lösung sauer ist?',o:['mit Indikatorpapier','mit dem Finger','am Geruch'],a:0,x:'Mit Indikatorpapier oder Universalindikator. Die Farbe zeigt den pH-Wert.'},
+ {t:'Du sollst Säure verdünnen. Was kommt zuerst ins Gefäß?',o:['erst das Wasser, dann die Säure','erst die Säure, dann das Wasser'],a:0,h:'Merksatz: „Erst das Wasser, dann die Säure, sonst geschieht das Ungeheure.“',x:'Erst das Wasser, dann die Säure. Sonst kann es heftig spritzen.'},
+ {t:'Das Gefahrenzeichen mit Tropfen, die eine Hand und ein Metall angreifen, bedeutet …',o:['entzündbar','ätzend','giftig für Wasserlebewesen'],a:1,e:1,x:'Das Zeichen „Ätzwirkung“ (GHS05) warnt vor ätzenden Stoffen.'},
+ {t:'Abflussreiniger ist stark alkalisch. Was ist dabei gefährlich?',o:['Er ist ätzend für Haut und Augen.','Er ist harmlos, weil er keine Säure ist.'],a:0,e:1,x:'Auch starke Laugen sind ätzend – oft sogar gefährlicher für die Augen als Säuren.'}
+];
+const CHECK=[
+ {t:'Welcher Stoff ist sauer?',o:['Seifenlauge','Zitronensaft','reines Wasser'],a:1,x:'Zitronensaft ist sauer (pH ≈ 2).'},
+ {t:'Eine Lösung hat pH 7. Sie ist …',o:['sauer','neutral','alkalisch'],a:1,x:'pH 7 ist neutral.'},
+ {t:'Je kleiner der pH-Wert, desto …',o:['saurer die Lösung','alkalischer die Lösung','wärmer die Lösung'],a:0,x:'Kleiner pH-Wert = saurer.'},
+ {t:'Welche Ionen machen eine Lösung sauer?',o:['H⁺-Ionen','OH⁻-Ionen','Na⁺-Ionen'],a:0,x:'Wasserstoff-Ionen (H⁺) machen eine Lösung sauer.'},
+ {t:'Universalindikator wird blau bis violett. Die Lösung ist …',o:['sauer','neutral','alkalisch'],a:2,x:'Blau bis violett zeigt eine alkalische Lösung an.'},
+ {t:'Säure + Lauge → ?',o:['Salz + Wasser','Säure + Säure','nur Gas'],a:0,x:'Bei der Neutralisation entstehen ein Salz und Wasser.'},
+ {t:'Wie heißt das Salz aus Salzsäure und Natronlauge?',o:['Natriumchlorid (Kochsalz)','Kalk','Zucker'],a:0,x:'Es entsteht Natriumchlorid, also Kochsalz.'},
+ {t:'Säure spritzt ins Auge. Was ist richtig?',o:['sofort mit viel Wasser spülen','Augen reiben','warten, bis es aufhört'],a:0,x:'Sofort lange mit viel Wasser spülen (Augendusche) und Hilfe holen.'},
+ {t:'Alkalische Lösungen enthalten viele …',o:['OH⁻-Ionen','H⁺-Ionen','Cl⁻-Ionen'],a:0,e:1,x:'Hydroxid-Ionen (OH⁻) machen eine Lösung alkalisch.'},
+ {t:'pH 2 ist im Vergleich zu pH 4 …',o:['2-mal so sauer','100-mal so viele H⁺-Ionen','gleich sauer'],a:1,e:1,x:'Zwei pH-Schritte = 10 · 10 = 100-mal so viele H⁺-Ionen.'},
+ {t:'Welche Gleichung beschreibt den Kern jeder Neutralisation?',o:['H⁺ + OH⁻ → H₂O','Na⁺ + Cl⁻ → NaCl','2 H₂ + O₂ → 2 H₂O'],a:0,e:1,x:'H⁺ + OH⁻ → H₂O ist der Kern jeder Neutralisation.'},
+ {t:'Was passiert beim Lösen von Chlorwasserstoff (HCl) in Wasser?',o:['HCl gibt ein Proton (H⁺) an Wasser ab.','HCl nimmt ein Proton auf.','Es passiert nichts.'],a:0,e:1,x:'HCl ist ein Protonendonator: Es gibt H⁺ an Wassermoleküle ab. So entsteht Salzsäure.'}
+];
+
+/* ---------- Karten-Trainer ---------- */
+function trainer(id,items,buckets){
+ const box=$('#a-'+id);
+ const list=items.filter(i=>erw()||!i.e);
+ let i=0,right=0,done=false;
+ const r=()=>{
+  if(i>=list.length){
+   box.innerHTML=`<div class="fin"><p class="big">${right} von ${list.length} richtig</p><p>${right===list.length?'Super! Alles richtig.':'Gut gemacht! Lies die Erklärungen bei den Fehlern noch einmal.'}</p><button class="btn" data-a="again">Noch einmal</button><button class="btn pri" data-a="next">Weiter</button></div>`;
+   finish(id,right,list.length);return}
+  const it=list[i],opts=it.o||buckets;done=false;
+  box.innerHTML=`<div class="prog"><span style="width:${i/list.length*100}%"></span></div><p class="cnt">${i+1} von ${list.length}</p><div class="item">${it.t}</div>${!erw()&&it.h?`<details class="tip"><summary>Tipp anzeigen</summary><p>${it.h}</p></details>`:''}<div class="opts">${opts.map((b,k)=>`<button class="opt" data-k="${k}">${b}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ };
+ box.onclick=ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.k!==undefined&&!done){
+   done=true;const k=+b.dataset.k,it=list[i],ok=k===it.a;if(ok)right++;
+   box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===it.a)x.classList.add('ok');else if(j===k)x.classList.add('bad')});
+   box.querySelector('.fb').innerHTML=`<p class="${ok?'okt':'badt'}"><b>${ok?'✓ Richtig!':'✗ Nicht ganz.'}</b> ${it.x}</p><button class="btn pri" data-a="go">${i+1<list.length?'Nächste Karte':'Ergebnis ansehen'}</button>`;
+   box.querySelector('[data-a=go]').focus();
+  }else if(b.dataset.a==='go'){i++;r()}
+  else if(b.dataset.a==='again'){i=0;right=0;r()}
+  else if(b.dataset.a==='next'){next(id)}
+ };
+ r();
+}
+function finish(id,r,t){S.done[id]=true;S.score[id]=[r,t];save();chrome()}
+function next(id){const k=ST.findIndex(s=>s.id===id);location.hash=k<ST.length-1?ST[k+1].id:'pass'}
+
+/* ---------- Becherglas ---------- */
+const IC=['#d7263d','#e8432f','#f0682a','#f68b23','#f9ad1f','#f5cf1f','#d4d62a','#7cc242','#2fa86b','#1c9a9a','#1f7fc4','#2b5fb8','#4a47a8','#5e3a9a','#6a2c8c'];
+const icCol=p=>IC[Math.max(0,Math.min(14,Math.round(p)))];
+const icWord=p=>{const q=Math.round(p);return q<=2?'rot':q<=4?'orange':q<=6?'gelb':q===7?'grün':q<=9?'blaugrün':q<=11?'blau':'violett'};
+const kind=p=>p<6.95?'sauer':p>7.05?'alkalisch':'neutral';
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const POS=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)POS.push([92+c*29+(rnd()-.5)*12,118+r*30+(rnd()-.5)*10]);
+for(let i=POS.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[POS[i],POS[j]]=[POS[j],POS[i]]}
+function beaker(svg,p,nH,nOH){
+ let h=`<path d="M64 92V250a18 18 0 0 0 18 18H218a18 18 0 0 0 18-18V92Z" fill="${icCol(p)}" opacity=".82"/>`;
+ h+=`<path d="M64 92H236" stroke="#fff" stroke-width="3" opacity=".7"/>`;
+ h+=`<path d="M52 26H64V250a18 18 0 0 0 18 18H218a18 18 0 0 0 18-18V26H248" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+ [60,120,180].forEach((y,k)=>h+=`<path d="M64 ${y+40}h14" stroke="currentColor" stroke-width="2.5" opacity=".6"/>`);
+ let k=0;
+ for(let i=0;i<nH&&k<POS.length;i++,k++){const[x,y]=POS[k];h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="#fff" stroke="#16142e" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#16142e">H⁺</text>`}
+ for(let i=0;i<nOH&&k<POS.length;i++,k++){const[x,y]=POS[k];h+=`<rect x="${(x-17).toFixed(1)}" y="${(y-12).toFixed(1)}" width="34" height="24" rx="5" fill="#16142e" stroke="#fff" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">OH⁻</text>`}
+ svg.innerHTML=h;
+}
+
+/* ---------- Station 2: pH-Labor ---------- */
+const EX=[['Magensaft',1],['Zitronensaft',2],['Essig',3],['Kaffee',5],['Wasser',7],['Natron',8],['Seifenlauge',10],['Abflussreiniger',13]];
+$('#phchips').innerHTML=EX.map(([n,v])=>`<button class="btn" data-ph="${v}">${n} ≈ ${v}</button>`).join('');
+function showPH(){
+ const p=+$('#ph').value;
+ const nH=p<7?(7-p)*2:p===7?1:0,nOH=p>7?(p-7)*2:p===7?1:0;
+ beaker($('#phsvg'),p,nH,nOH);
+ $('#phval').textContent='pH '+p;$('#phkind').textContent=kind(p);
+ $('#phcol').textContent='Indikator: '+icWord(p);
+ $('#phmark').style.left=(p/14*100)+'%';
+}
+$('#ph').oninput=showPH;
+$('#phchips').onclick=e=>{const b=e.target.closest('[data-ph]');if(b){$('#ph').value=b.dataset.ph;showPH()}};
+
+/* ---------- Station 3: Neutralisation ---------- */
+let d=0;const START=10;
+function phOf(d){const exH=START-d;if(exH>0)return 2-Math.log10(exH/START);if(exH===0)return 7;return 12+Math.log10(Math.min(-exH,START)/START)}
+function showN(){
+ const p=phOf(d),exH=Math.max(0,START-d),exOH=Math.max(0,d-START);
+ beaker($('#nsvg'),p,exH,exOH);
+ $('#nval').textContent='pH '+num(p.toFixed(1));$('#nkind').textContent=kind(p);$('#ncol').textContent='Indikator: '+icWord(p);
+ const w=Math.min(d,START);
+ $('#ninfo').innerHTML=`Tropfen Natronlauge: <b>${d}</b> · entstandenes Wasser: <b>${w} H₂O</b>`+(erw()?`<br>Außerdem im Becher (gelöst): ${START} Cl⁻-Ionen und ${d} Na⁺-Ionen`:'');
+ $('#nback').disabled=d===0;$('#ndrop').disabled=d>=20;
+}
+$('#ndrop').onclick=()=>{d=Math.min(20,d+1);$('#nfb').innerHTML='';showN()};
+$('#nback').onclick=()=>{d=Math.max(0,d-1);$('#nfb').innerHTML='';showN()};
+$('#nreset').onclick=()=>{d=0;$('#nfb').innerHTML='';showN()};
+$('#ncheck').onclick=()=>{
+ const p=phOf(d);
+ $('#nfb').innerHTML=d===START?`<p class="okt"><b>✓ Neutral!</b> Du hast ${START} Tropfen gebraucht. Alle H⁺-Ionen haben mit OH⁻-Ionen zu Wasser reagiert. Beantworte jetzt die Fragen.</p>`
+  :d<START?`<p class="badt"><b>✗ Noch sauer</b> (pH ${num(p.toFixed(1))}). Es sind noch H⁺-Ionen übrig. Gib weiter Natronlauge dazu.</p>`
+  :`<p class="badt"><b>✗ Zu viel!</b> Die Lösung ist jetzt alkalisch (pH ${num(p.toFixed(1))}). Es sind OH⁻-Ionen übrig. Nimm Tropfen weg.</p>`;
+};
+
+/* ---------- Rahmen ---------- */
+function chrome(){
+ const cur=(location.hash||'#start').slice(1);
+ $('#nav').innerHTML=[{id:'start',t:'Start'},...ST.map(s=>({id:s.id,t:s.n+' '+s.s})),{id:'pass',t:'Laborpass'}]
+  .map(s=>`<a href="#${s.id}" class="${s.id===cur?'on':''}">${s.t}${S.done[s.id]?' <span class="d">✓</span>':''}</a>`).join('');
+ $('#hub').innerHTML=ST.map(s=>`<a class="st" href="#${s.id}">${ICON[s.id]}<b>${s.id==='check'?'':'Station '+s.n+': '}${s.t}</b><span>${s.d}</span><span class="stamp">${S.done[s.id]?'✓ erledigt ('+S.score[s.id][0]+'/'+S.score[s.id][1]+')':'Los geht\'s →'}</span></a>`).join('');
+ const n=ST.filter(s=>S.done[s.id]).length;$('#pbar').textContent=`${n} von ${ST.length} Stationen erledigt`;
+ let tr=0,tt=0;
+ $('#ptab').innerHTML=ST.map(s=>{const sc=S.score[s.id];if(sc){tr+=sc[0];tt+=sc[1]}return`<tr><td>${s.n}. ${s.t}</td><td>${sc?'✓ '+sc[0]+' / '+sc[1]:'○ offen'}</td></tr>`}).join('')+`<tr><td><b>Gesamt</b></td><td><b>${tr} / ${tt}</b></td></tr>`;
+ $('#plevel').textContent='Aktuelles Niveau: '+(erw()?'Erweitert':'Basis');
+ $('#lv-basis').setAttribute('aria-pressed',!erw());$('#lv-erw').setAttribute('aria-pressed',erw());
+ $$('.ws').forEach(x=>x.open=!erw());
+ $('#erweq').textContent=erw()?'HCl + NaOH → NaCl + H₂O':'Salzsäure + Natronlauge → Natriumchlorid + Wasser';
+}
+function initAll(){trainer('alltag',ALLTAG,['sauer','neutral','alkalisch']);trainer('ph',PHQ);trainer('neutral',NEQ);trainer('sicher',SICHER);trainer('check',CHECK);showPH();d=0;$('#nfb').innerHTML='';showN()}
+function route(){
+ const id=(location.hash||'#start').slice(1),v=$('#v-'+id)?id:'start';
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ chrome();window.scrollTo(0,0);
+}
+function setLevel(l){S.level=l;save();initAll();chrome()}
+$('#lv-basis').onclick=()=>setLevel('basis');$('#lv-erw').onclick=()=>setLevel('erw');
+$('#reset').onclick=()=>{S.done={};S.score={};save();initAll();chrome()};
+addEventListener('hashchange',route);
+initAll();route();
+}
+</script>
+</body>
+</html>
