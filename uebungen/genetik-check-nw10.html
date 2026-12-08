@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Genetik-Check – NW-WP 10</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box}
+body{margin:0;padding:0}
+img,svg{max-width:100%}
+[hidden]{display:none!important}
+:root{
+  --bg:#eef3ef; --panel:#ffffff; --ink:#1b2620; --muted:#55645b; --line:#cfdad2;
+  --accent:#2e5e3a; --accent-ink:#ffffff; --soft:#e3efe5;
+  --ok:#1f7a3a; --ok-bg:#e3f3e7; --bad:#b3261e; --bad-bg:#fbe7e5; --tip:#8a5a00; --tip-bg:#fff3d6;
+  --s1:#2e5e3a; --s2:#1d6a72; --s3:#4b3f8c; --s4:#8c2f39; --s5:#7a4e1d;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121814; --panel:#1b231e; --ink:#e7efe9; --muted:#a6b5ab; --line:#33433a; --soft:#22322a;
+  --accent:#8fd0a0; --accent-ink:#10251a;
+  --ok:#6fd38a; --ok-bg:#16301f; --bad:#ff8a80; --bad-bg:#3a1c1a; --tip:#f2c35b; --tip-bg:#33280f;
+  --s1:#8fd0a0; --s2:#5fc1c9; --s3:#a99ef0; --s4:#ef8a95; --s5:#d9a868; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5}
+.wrap{max-width:780px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.8rem)}
+h2{font-size:clamp(1.4rem,5vw,1.8rem)}
+h3{font-size:1.2rem}
+p{margin:0}
+ul{margin:0;padding-left:1.2em}
+.eyebrow{font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:6px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.score{font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.score small{font-weight:600;color:var(--muted);font-size:.95rem}
+.path{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.node{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.node i{position:absolute;inset:0 auto 0 0;width:0;border-radius:5px;transition:width .4s}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:16px}
+.card.check{border:2px solid var(--accent)}
+.qhead{display:flex;gap:12px;align-items:center}
+.qnum{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.2rem;color:#fff}
+.how{color:var(--muted);font-size:1rem}
+.btn,.opt,.tile,.choice button,select,input[type=text]{font:inherit;font-size:1rem;border-radius:10px;min-height:48px}
+.btn,.opt,.tile,.choice button,select{cursor:pointer}
+.btn{font-weight:700;border:0;padding:12px 20px;background:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+input[type=text]{width:100%;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 12px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:1rem}
+.consent input{width:24px;height:24px;flex:none;margin-top:2px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;width:100%;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);font-weight:700}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+.tile[disabled]{opacity:.35;cursor:default}
+.seq{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:n}
+.seq li{display:flex;gap:10px;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:8px 12px;min-height:48px}
+.seq li::before{counter-increment:n;content:counter(n);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+.seq li.filled{border-style:solid;border-color:var(--accent);font-weight:700}
+.seq li.fixed{background:var(--soft)}
+.rowsel{display:grid;gap:10px}
+.rowsel label{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:10px;align-items:center}
+.rowsel b{font-size:1.05rem}
+select{width:100%;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 10px}
+.sortrow{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice button{border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+.choice button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);font-weight:700}
+.res-ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
+.res-bad{border-color:var(--bad)!important;background:var(--bad-bg)!important}
+.tipbox{background:var(--tip-bg);border-radius:10px;padding:12px 14px;font-size:1rem;border-left:4px solid var(--tip)}
+.tipbox b{color:var(--tip)}
+.why{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:1rem}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:1rem}
+.warn{background:var(--tip-bg);border-left:4px solid var(--tip);border-radius:10px;padding:12px 14px;font-size:1rem}
+.feedback{font-weight:800;font-size:1.3rem}
+.feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.level{border:2px solid var(--line);border-radius:12px;padding:14px;text-align:left;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;display:grid;gap:4px}
+.level b{font-size:1.25rem}
+.level:hover{border-color:var(--accent)}
+.level.main{border-color:var(--accent);background:var(--soft)}
+.stations{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.stations li{display:flex;gap:10px;align-items:center}
+.dot{flex:none;width:14px;height:14px;border-radius:50%}
+.result-big{font-weight:800;font-size:clamp(2.6rem,11vw,4rem);line-height:1;font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(130px,auto) 1fr auto;gap:10px;align-items:center;font-size:1rem}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%}
+.review{display:grid;gap:8px;font-size:1rem}
+.review div{border-left:4px solid var(--bad);padding-left:10px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(1rem,4.2vw,1.3rem);font-weight:700;letter-spacing:.04em;word-break:break-all;background:var(--soft);border:2px dashed var(--accent);border-radius:10px;padding:14px;user-select:all}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar" id="bar" hidden>
+    <div class="bar-top">
+      <span class="eyebrow" id="stLabel">Station 1</span>
+      <span class="score" id="scoreBox"><span id="scoreNow">0</span> <small>von <span id="scoreMax">0</span> Punkten</small></span>
+    </div>
+    <div class="path" aria-hidden="true">
+      <div class="node"><i style="background:var(--s1)"></i></div><div class="node"><i style="background:var(--s2)"></i></div><div class="node"><i style="background:var(--s3)"></i></div><div class="node"><i style="background:var(--s4)"></i></div><div class="node"><i style="background:var(--s5)"></i></div>
+    </div>
+  </div>
+  <main id="app"></main>
+</div>
+
+<script>
+/* =====================================================================
+   Genetik-Check NW-WP 10 (Genetik I, Stunden 7–10)
+   Teil 1: Übung (Basis mit Tipps, Sprinter mit Extra-Fragen, ohne Note)
+   Teil 2: Abschluss-Check (für alle gleich, ESK-Notenschlüssel) → Abgabe-Code für Teams
+   Der Code wird auf der Auswerte-Seite (auswertung.html) gelesen. CHECK_ID und SALT müssen dort gleich sein.
+   ===================================================================== */
+const CHECK_ID='GEN1';
+const SALT='esk-nw10-genetik-2026';
+const STORE='genetikCheckNW10';
+
+const ST=['Zellkern und DNA','Das Chromosom','Karyogramm','Mutationen','Gen, Allel und Mitose'];
+const SC=['--s1','--s2','--s3','--s4','--s5'];
+
+/* ---------- Teil 1: Übung. only:'sprinter' = nur im Sprinter-Niveau ---------- */
+const UEB=[
+ {st:0,type:'match',pts:4,title:'Teile der Zelle',how:'Ordne jedem Teil seine Aufgabe zu.',
+  rows:[['Zellmembran','dünne Hülle um die Zelle'],['Zellplasma','Flüssigkeit im Inneren der Zelle'],['Mitochondrien','liefern der Zelle Energie'],['Zellkern','enthält die Erbinformation und steuert die Zelle']],
+  tip:'Die Mitochondrien heißen auch „Kraftwerke“ der Zelle.',
+  why:'Zellmembran = Hülle · Zellplasma = Flüssigkeit · Mitochondrien = Energie · Zellkern = Erbinformation, Steuerzentrale.'},
+ {st:0,type:'mc',pts:1,title:'Rote Blutkörperchen',how:'Warum können sich rote Blutkörperchen nicht teilen?',
+  opts:['Sie haben keinen Zellkern.','Sie sind zu klein.','Sie haben keine Zellmembran.','Sie leben nur einen Tag.'],ok:0,
+  tip:'Was steuert die Teilung einer Zelle?',
+  why:'Rote Blutkörperchen haben keinen Zellkern. Ohne Steuerzentrale und ohne Erbinformation können sie sich nicht teilen.'},
+ {st:0,type:'mc',pts:2,only:'sprinter',title:'Wie passt das zusammen?',
+  how:'Die DNA einer Zelle ist ausgerollt etwa 2 m lang. Der Zellkern ist etwa 0,006 mm breit. Wie viel Mal länger ist die DNA?',
+  opts:['etwa 3 333-mal','etwa 33 333-mal','etwa 333 333-mal','etwa 3 333 333-mal'],ok:2,
+  why:'2 m = 2000 mm. 2000 : 0,006 ≈ 333 333. Die DNA ist also rund 333 000-mal länger als der Zellkern breit ist.'},
+
+ {st:1,type:'order',pts:3,title:'Von der DNA zum Chromosom',how:'Tippe die Stufen der Verpackung in der richtigen Reihenfolge an. Beginne beim dünnsten Faden.',
+  items:['DNA-Doppelhelix','DNA um Histone gewickelt','Chromatinfaden','Chromosom'],fixBasis:[0],
+  tip:'Denk an „Garn auf Spulen“: Erst wird der Faden auf Spulen gewickelt, dann alles immer dichter gefaltet.',
+  why:'DNA-Doppelhelix → DNA um Histone gewickelt → Chromatinfaden → Chromosom (nur kurz vor und bei der Zellteilung sichtbar).'},
+ {st:1,type:'match',pts:4,title:'Aufbau eines Chromosoms',how:'Ordne jedem Begriff die richtige Erklärung zu.',
+  rows:[['Chromatid','eine der zwei gleichen Hälften eines X-Chromosoms'],['Zentromer','Einschnürung, an der die Chromatiden zusammenhängen'],['Gen','Abschnitt der DNA mit der Information für ein Merkmal'],['Genort','fester Platz eines Gens auf dem Chromosom']],
+  tip:'„Zentrum“ steckt im Wort Zentromer.',
+  why:'Chromatid = Hälfte · Zentromer = Einschnürung · Gen = DNA-Abschnitt für ein Merkmal · Genort = Platz des Gens.'},
+ {st:1,type:'sort',pts:4,title:'Stimmt das?',how:'Entscheide bei jeder Aussage.',bins:['richtig','falsch'],
+  items:[['Ein Chromosom ist dasselbe wie ein Gen.',1],['Auf einem Chromosom liegen viele Gene.',0],['Im Mikroskop sieht man in jeder Zelle immer X-förmige Chromosomen.',1],['Die beiden Chromatiden eines Chromosoms enthalten dieselbe Erbinformation.',0]],
+  tip:'Die X-Form gibt es nur kurz vor und bei der Teilung.',
+  why:'Ein Gen ist nur ein Abschnitt eines Chromosoms. Die X-Form sieht man nur bei der Zellteilung. Die Chromatiden sind identische Kopien.'},
+ {st:1,type:'mc',pts:2,only:'sprinter',title:'Grenze des Modells',how:'Wir vergleichen die Verpackung der DNA mit „Garn auf Spulen“. Was passt an diesem Modell nicht?',
+  opts:['Garn trägt keine Information, die DNA schon.','Garn ist lang und dünn.','Garn wird aufgewickelt, damit es Platz spart.','Garn bleibt geordnet und verknotet sich nicht.'],ok:0,
+  why:'Lang, dünn, aufgewickelt und geordnet passt. Aber Garn trägt keine Erbinformation, ist keine Doppelhelix, und die Spulen sind nicht aus Eiweiß.'},
+
+ {st:2,type:'mc',pts:1,title:'Das Karyogramm',how:'Wie werden die Chromosomen im Karyogramm geordnet?',
+  opts:['nach Größe und Lage des Zentromers','nach Farbe','nach dem Alter der Zelle','zufällig'],ok:0,
+  tip:'Immer zwei gleich große Chromosomen bilden ein Paar.',
+  why:'Die Chromosomen werden nach Größe und Lage des Zentromers sortiert. Immer zwei bilden ein Paar.'},
+ {st:2,type:'sort',pts:3,title:'Haploid oder diploid?',how:'Entscheide bei jeder Zelle.',bins:['haploid (n = 23)','diploid (2n = 46)'],
+  items:[['Hautzelle',1],['Eizelle',0],['Spermium',0],['Muskelzelle',1],['befruchtete Eizelle',1],['Nervenzelle',1]],
+  tip:'Nur Keimzellen haben jedes Chromosom einmal.',
+  why:'Haploid sind nur die Keimzellen (Eizelle, Spermium). Alle Körperzellen und die befruchtete Eizelle sind diploid.'},
+ {st:2,type:'mc',pts:1,title:'Mann oder Frau?',how:'Im Karyogramm besteht das 23. Paar aus einem großen und einem kleinen Chromosom (XY). Von wem stammt es?',
+  opts:['von einem Mann','von einer Frau','von einer Eizelle','Das kann man nicht sagen.'],ok:0,
+  tip:'XX = weiblich, XY = männlich.',
+  why:'XY bedeutet männlich. Bei einer Frau besteht das 23. Paar aus zwei X-Chromosomen.'},
+ {st:2,type:'mc',pts:2,only:'sprinter',title:'Was wäre, wenn …?',how:'Stell dir vor, Eizelle und Spermium wären diploid. Wie viele Chromosomen hätte das Kind?',
+  opts:['23','46','69','92'],ok:3,
+  why:'46 + 46 = 92. Die Zahl würde sich in jeder Generation verdoppeln. Deshalb müssen Keimzellen haploid sein: 23 + 23 = 46.'},
+
+ {st:3,type:'match',pts:3,title:'Befunde im Karyogramm',how:'Ordne jedem Karyogramm den Befund zu.',
+  rows:[['47 Chromosomen, Chromosom 21 dreimal','Trisomie 21'],['45 Chromosomen, nur ein X','Monosomie X'],['46 Chromosomen, XX','keine Abweichung (weiblich)']],
+  tip:'„Tri“ heißt drei, „Mono“ heißt eins.',
+  why:'Dreimal Chromosom 21 = Trisomie 21 (47). Nur ein X = Monosomie X (45). 46, XX ohne Abweichung = unauffällig, weiblich.'},
+ {st:3,type:'mc',pts:2,title:'KI-Check',how:'Eine KI schreibt vier Sätze. Welcher Satz ist richtig?',
+  opts:['Eine Mutation ist eine Veränderung des Erbguts.','Bei der Trisomie 21 ist das Chromosom 21 nur einmal da.','Bei der Trisomie 21 hat die Person 45 Chromosomen.','Die Trisomie 21 erkennt man an den Geschlechtschromosomen.'],ok:0,
+  tip:'Prüfe jede Zahl: Trisomie heißt dreimal.',
+  why:'Nur der erste Satz stimmt. Bei der Trisomie 21 ist Chromosom 21 dreimal da (47 Chromosomen). Man erkennt es am Paar 21. Eine KI kann Fehler machen, deshalb prüfst du mit dem Infotext.'},
+
+ {st:4,type:'match',pts:3,title:'Chromosom, Gen, Allel',how:'Ordne jedem Begriff ein Beispiel zu.',
+  rows:[['Chromosom','Chromosom 9'],['Gen','das Gen für die Blutgruppe'],['Allel','das Allel A der Blutgruppe']],
+  tip:'Merkhilfe: Chromosom = Kochbuch · Gen = Rezept · Allel = Variante des Rezepts.',
+  why:'Auf Chromosom 9 liegt das Gen für die Blutgruppe. Davon gibt es die Allele A, B und 0.'},
+ {st:4,type:'order',pts:4,title:'Der Ablauf der Mitose',how:'Tippe die Phasen in der richtigen Reihenfolge an.',
+  items:['Interphase','Prophase','Metaphase','Anaphase','Telophase','Cytokinese'],fixBasis:[0,5],
+  tip:'Merksatz: „Pro Meta Ana Telo“. Am Anfang wird die DNA verdoppelt, am Ende teilt sich die Zelle.',
+  why:'Interphase → Prophase → Metaphase → Anaphase → Telophase → Cytokinese.'},
+ {st:4,type:'match',pts:4,title:'Was passiert in welcher Phase?',how:'Ordne jeder Phase zu, was passiert.',
+  rows:[['Prophase','Die Chromosomen werden sichtbar, die Kernhülle löst sich auf.'],['Metaphase','Die Chromosomen liegen in der Mitte der Zelle.'],['Anaphase','Die Chromatiden werden zu den Zellpolen gezogen.'],['Telophase','Zwei neue Zellkerne entstehen.']],
+  tip:'Meta = Mitte, Ana = auseinander, Telo = Ende.',
+  why:'Prophase: sichtbar, Kernhülle weg · Metaphase: Mitte · Anaphase: Chromatiden auseinander · Telophase: zwei neue Kerne.'},
+ {st:4,type:'mc',pts:1,title:'Aus einer Zelle werden viele',how:'Eine Zelle teilt sich. Jede neue Zelle teilt sich wieder. Wie viele Zellen gibt es nach 5 Runden?',
+  opts:['10','16','25','32'],ok:3,
+  tip:'1 → 2 → 4 → 8 → …',
+  why:'1 → 2 → 4 → 8 → 16 → 32. Kurz: 2⁵ = 32.'},
+ {st:4,type:'mc',pts:2,only:'sprinter',title:'Fehler in der Anaphase',how:'Eine Zelle hat 46 Chromosomen. In der Anaphase wandern beide Chromatiden eines Chromosoms zum selben Pol. Was gilt für die Tochterzellen?',
+  opts:['eine Zelle 47, die andere 45 Chromosomen','beide 46 Chromosomen','beide 23 Chromosomen','eine Zelle 92, die andere 0 Chromosomen'],ok:0,
+  why:'Eine Tochterzelle bekommt ein Chromosom zu viel (47), der anderen fehlt eins (45). Meist stirbt so eine Zelle ab. Manchmal teilt sie sich ungebremst weiter, daraus kann Krebs entstehen.'}
+];
+
+/* ---------- Teil 2: Abschluss-Check (für alle gleich, ohne Tipps, Note nach ESK-Schlüssel) ---------- */
+const CHK=[
+ {st:0,type:'match',pts:4,title:'Teile der Zelle',how:'Ordne jedem Teil seine Aufgabe zu.',
+  rows:[['Zellkern','steuert die Zelle'],['Kernhülle','umgibt den Zellkern'],['Mitochondrien','liefern Energie'],['Zellmembran','dünne Hülle um die ganze Zelle']]},
+ {st:1,type:'order',pts:3,title:'Verpackung der DNA',how:'Bringe die Stufen in die richtige Reihenfolge. Beginne beim dünnsten Faden.',
+  items:['DNA-Doppelhelix','DNA um Histone gewickelt','Chromatinfaden','Chromosom']},
+ {st:1,type:'match',pts:4,title:'Aufbau eines Chromosoms',how:'Ordne jedem Begriff die richtige Erklärung zu.',
+  rows:[['Chromatid','eine der zwei gleichen Hälften'],['Zentromer','Einschnürung, an der die Hälften zusammenhängen'],['Gen','DNA-Abschnitt für ein Merkmal'],['Genort','fester Platz eines Gens']]},
+ {st:1,type:'mc',pts:1,title:'Die X-Form',how:'Wann sieht man Chromosomen als „X“ im Mikroskop?',
+  opts:['kurz vor und bei der Zellteilung','immer','nur in Keimzellen','nur in toten Zellen']},
+ {st:2,type:'mc',pts:1,title:'Paare im Karyogramm',how:'Der Mensch hat 23 Chromosomenpaare. Wie heißen die Paare 1 bis 22?',
+  opts:['Autosomen (Körperchromosomen)','Geschlechtschromosomen','Chromatiden','Allele']},
+ {st:2,type:'sort',pts:4,title:'Haploid oder diploid?',how:'Entscheide bei jeder Zelle.',bins:['haploid','diploid'],
+  items:[['Hautzelle',1],['Spermium',0],['Eizelle',0],['Muskelzelle',1]]},
+ {st:2,type:'mc',pts:2,title:'Warum haploid?',how:'Warum müssen Keimzellen haploid sein?',
+  opts:['Weil bei der Befruchtung 23 + 23 = 46 Chromosomen zusammenkommen.','Weil Keimzellen kleiner sind als andere Zellen.','Weil Keimzellen keinen Zellkern haben.','Weil Keimzellen sich nie teilen.']},
+ {st:3,type:'match',pts:3,title:'Befunde im Karyogramm',how:'Ordne jedem Karyogramm den Befund zu.',
+  rows:[['47 Chromosomen, Chromosom 21 dreimal','Trisomie 21'],['45 Chromosomen, nur ein X','Monosomie X'],['46 Chromosomen, XY','keine Abweichung (männlich)']]},
+ {st:3,type:'mc',pts:1,title:'Mutation',how:'Was ist eine Mutation?',
+  opts:['eine Veränderung des Erbguts','eine Krankheit, die immer schlimm ist','eine Phase der Mitose','ein anderes Wort für Allel']},
+ {st:4,type:'match',pts:3,title:'Chromosom, Gen, Allel',how:'Ordne jedem Begriff die passende Erklärung zu.',
+  rows:[['Chromosom','langer, aufgewickelter DNA-Faden mit vielen Genen'],['Gen','Abschnitt der DNA für ein Merkmal'],['Allel','Variante eines Gens']]},
+ {st:4,type:'mc',pts:2,title:'Zwei Allele',how:'Warum hat ein Mensch von jedem Gen höchstens zwei verschiedene Allele?',
+  opts:['Weil Körperzellen diploid sind: Jedes Chromosom und damit jedes Gen ist zweimal da.','Weil es von jedem Gen nur zwei Allele auf der Welt gibt.','Weil jedes Chromosom zwei Chromatiden hat.','Weil Gene nur in Keimzellen vorkommen.']},
+ {st:4,type:'order',pts:3,title:'Phasen der Mitose',how:'Bringe die vier Phasen in die richtige Reihenfolge.',
+  items:['Prophase','Metaphase','Anaphase','Telophase']},
+ {st:4,type:'mc',pts:2,title:'Die Tochterzellen',how:'Eine Körperzelle mit 46 Chromosomen teilt sich durch Mitose. Was gilt für jede Tochterzelle?',
+  opts:['46 Chromosomen mit der gleichen Erbinformation','23 Chromosomen','92 Chromosomen','46 Chromosomen, aber mit anderer Erbinformation']},
+ {st:4,type:'mc',pts:2,title:'Fehler bei der Teilung',how:'Bei der Mitose bekommt eine Tochterzelle ein Chromosom zu viel. Was kann mit ihr passieren?',
+  opts:['Sie stirbt meist ab oder teilt sich ungebremst weiter (Krebs möglich).','Sie wird zu einer Keimzelle.','Nichts, ein Chromosom mehr ist egal.','Sie gibt das Chromosom einfach an eine andere Zelle ab.']}
+];
+CHK.forEach(q=>{if(q.type==='mc')q.ok=0});
+
+/* ---------- ESK-Notenschlüssel (Prozent ab) ---------- */
+const NOTEN=[[95.67,'1+'],[91.33,'1'],[87,'1–'],[82.33,'2+'],[77.67,'2'],[73,'2–'],[68.33,'3+'],[63.67,'3'],[59,'3–'],[54.33,'4+'],[49.67,'4'],[45,'4–'],[36,'5+'],[27,'5'],[18,'5–'],[12,'6+'],[6,'6'],[0,'6–']];
+const note=p=>NOTEN.find(n=>p>=n[0])[1];
+
+/* ---------- Abgabe-Code (Base32 + Prüfsumme) ---------- */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function b32enc(bytes){let bits=0,val=0,out='';for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5}}if(bits>0)out+=B32[(val<<(5-bits))&31];return out}
+function cyrb53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function chk(s){let h=cyrb53(SALT+'|'+s),o='';for(let i=0;i<6;i++){o+=B32[h%32];h=Math.floor(h/32)}return o}
+function makeCode(name,p2,m2,t,n){
+  const s=[CHECK_ID,name,p2,m2,t,n].join('|');
+  const body=b32enc(new TextEncoder().encode(s))+chk(s);
+  return CHECK_ID+'-'+body.match(/.{1,4}/g).join('-');
+}
+
+/* ---------- Speicherung nur auf diesem Gerät (mit Einwilligung) ---------- */
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||null}catch(e){return null}}
+function save(o){try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}}
+function forget(){try{localStorage.removeItem(STORE)}catch(e){}}
+
+const app=document.getElementById('app');
+const S={mode:null,level:null,i:0,list:[],score:0,max:0,perSt:[0,0,0,0,0],maxSt:[0,0,0,0,0],wrong:[],name:'',keep:false};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=x=>String(x).replace('.',',');
+
+/* ---------- Anmeldung ---------- */
+function login(){
+  document.getElementById('bar').hidden=true;
+  const d=load();
+  app.innerHTML=`<div class="card">
+   <p class="eyebrow">NW-WP 10 · Genetik I</p>
+   <h1>Genetik-Check</h1>
+   <p>Du wiederholst alles Wichtige aus den Stunden zu Zellkern, Chromosomen, Karyogramm und Mitose. Am Ende machst du den Abschluss-Check. Er wird benotet.</p>
+   <label for="nm"><b>Dein Vor- und Nachname</b></label>
+   <input type="text" id="nm" autocomplete="off" maxlength="40" value="${d?esc(d.name):''}" placeholder="z. B. Lea Muster">
+   <label class="consent"><input type="checkbox" id="keep" ${d?'checked':''}><span>Name und Ergebnis auf diesem iPad speichern. Dann siehst du deinen Code später wieder. Ein neuer Check überschreibt das alte Ergebnis.</span></label>
+   ${d&&d.last?`<div class="note"><b>Gespeichert auf diesem iPad:</b> ${esc(d.name)} · Note ${esc(d.last.note)} (${fmt(d.last.p)} von ${d.last.m} Punkten) · ${new Date(d.last.t*60000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}
+     <div style="margin-top:8px"><button class="btn ghost" id="showcode">Meinen letzten Code zeigen</button></div></div>`:''}
+   <p id="err" class="feedback bad" hidden>Bitte gib deinen Vor- und Nachnamen ein.</p>
+   <div class="actions"><span></span><button class="btn" id="go">Weiter</button></div>
+   ${d?'<p class="how"><button class="btn ghost" id="del">Gespeicherte Daten auf diesem iPad löschen</button></p>':''}
+  </div>`;
+  document.getElementById('go').onclick=()=>{
+    const n=document.getElementById('nm').value.trim().replace(/\s+/g,' ').replace(/\|/g,'');
+    if(n.split(' ').length<2||n.length<4){document.getElementById('err').hidden=false;return}
+    S.name=n;S.keep=document.getElementById('keep').checked;
+    const old=load();
+    if(S.keep){save({name:n,n:old&&old.name===n?old.n||0:0,last:old&&old.name===n?old.last:null})}else forget();
+    menu();
+  };
+  const sc=document.getElementById('showcode');if(sc)sc.onclick=()=>{const d=load();codeScreen(d.name,d.last,true)};
+  const dl=document.getElementById('del');if(dl)dl.onclick=()=>{forget();login()};
+}
+
+/* ---------- Auswahl ---------- */
+function menu(){
+  document.getElementById('bar').hidden=true;
+  app.innerHTML=`<div class="card">
+   <p class="eyebrow">Hallo ${esc(S.name)}</p>
+   <h2>Was möchtest du machen?</h2>
+   <ul class="stations">${ST.map((s,k)=>`<li><span class="dot" style="background:var(${SC[k]})"></span>Station ${k+1}: ${s}</li>`).join('')}</ul>
+   <p><b>Teil 1: Üben</b> (ohne Note)</p>
+   <div class="levels">
+     <button class="level" data-l="basis"><b>Üben: Basis</b><span>Mit Tipps. Bei manchen Aufgaben ist der erste Schritt schon da.</span></button>
+     <button class="level" data-l="sprinter"><b>Üben: Sprinter</b><span>Ohne Tipps, mit vier Extra-Fragen zum Nachdenken.</span></button>
+   </div>
+   <p><b>Teil 2: Abschluss-Check</b> (wird benotet)</p>
+   <div class="levels"><button class="level main" data-l="check"><b>Abschluss-Check starten</b><span>14 Aufgaben, ${CHK.reduce((a,q)=>a+q.pts,0)} Punkte, ohne Tipps. Am Ende bekommst du deine Note und einen Abgabe-Code für Teams.</span></button></div>
+   <div class="actions"><button class="btn ghost" id="back">Name ändern</button></div>
+  </div>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>begin(b.dataset.l));
+  document.getElementById('back').onclick=login;
+}
+function begin(l){
+  S.mode=l==='check'?'check':'ueben';S.level=l==='check'?null:l;S.i=0;S.score=0;S.wrong=[];S.perSt=[0,0,0,0,0];S.maxSt=[0,0,0,0,0];
+  S.list=S.mode==='check'?CHK.slice():UEB.filter(q=>!q.only||q.only===l);
+  S.max=S.list.reduce((a,q)=>a+q.pts,0);S.list.forEach(q=>S.maxSt[q.st]+=q.pts);
+  document.getElementById('bar').hidden=false;document.getElementById('scoreMax').textContent=S.max;
+  document.getElementById('scoreBox').hidden=S.mode==='check';
+  show();
+}
+function bar(){
+  document.getElementById('scoreNow').textContent=fmt(S.score);
+  const q=S.list[S.i];
+  document.getElementById('stLabel').textContent=q?(S.mode==='check'?`Abschluss-Check · Aufgabe ${S.i+1} von ${S.list.length}`:`Station ${q.st+1}: ${ST[q.st]}`):'Geschafft';
+  document.querySelectorAll('.node i').forEach((n,k)=>{
+    const done=S.list.filter((x,j)=>x.st===k&&j<S.i).length, all=S.list.filter(x=>x.st===k).length;
+    n.style.width=(all?done/all*100:0)+'%';});
+}
+function show(){
+  bar();const q=S.list[S.i];if(!q)return S.mode==='check'?finishCheck():finishUeben();
+  const tip=S.mode==='ueben'&&S.level==='basis'&&q.tip;
+  let body='';
+  if(q.type==='mc'){q._o=shuffle(q.opts.map((t,k)=>({t,k})));body+=`<div class="opts">${q._o.map((o,j)=>`<button class="opt" data-j="${j}" aria-pressed="false">${esc(o.t)}</button>`).join('')}</div>`}
+  if(q.type==='order'){
+    q._fix=S.mode==='ueben'&&S.level==='basis'?(q.fixBasis||[]):[];
+    q._seq=q.items.map((t,k)=>q._fix.includes(k)?k:null);
+    q._pool=shuffle(q.items.map((t,k)=>k).filter(k=>!q._fix.includes(k)));
+    body+=`<ol class="seq" id="seq"></ol><div class="tiles" id="pool"></div><div><button class="btn ghost" id="reset">Neu legen</button></div>`;
+  }
+  if(q.type==='match'){
+    const choices=shuffle(q.rows.map(r=>r[1]));
+    body+=`<div class="rowsel">${q.rows.map((r,k)=>`<label><b>${esc(r[0])}</b><select data-k="${k}"><option value="">– wählen –</option>${choices.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`).join('')}</div>`;
+  }
+  if(q.type==='sort'){
+    q._it=shuffle(q.items.map((it,k)=>({t:it[0],ok:it[1],k})));
+    body+=q._it.map((it,j)=>`<div class="sortrow" data-j="${j}"><span>${esc(it.t)}</span><div class="choice">${q.bins.map((b,bi)=>`<button data-b="${bi}" aria-pressed="false">${esc(b)}</button>`).join('')}</div></div>`).join('');
+  }
+  const btn=S.mode==='check'?(S.i+1<S.list.length?'Speichern und weiter':'Check abgeben'):'Prüfen';
+  app.innerHTML=`<div class="card ${S.mode==='check'?'check':''}">
+    <div class="qhead"><span class="qnum" style="background:var(${SC[q.st]})">${S.i+1}</span><div><h2>${esc(q.title)}</h2><p class="how">${esc(q.how)}</p></div></div>
+    ${body}
+    ${tip?`<details class="tipbox"><summary><b>Tipp</b> (antippen)</summary><p>${esc(q.tip)}</p></details>`:''}
+    <div id="fb"></div>
+    <div class="actions"><span class="how">${q.pts} ${q.pts===1?'Punkt':'Punkte'}</span><button class="btn" id="check">${btn}</button></div></div>`;
+  wire(q);
+}
+function wire(q){
+  if(q.type==='mc') app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{app.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')});
+  if(q.type==='sort') app.querySelectorAll('.sortrow').forEach(r=>r.querySelectorAll('button').forEach(b=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')}));
+  if(q.type==='order'){
+    const draw=()=>{
+      document.getElementById('seq').innerHTML=q._seq.map((k,j)=>`<li class="${k!==null?'filled':''} ${q._fix.includes(j)&&k===j?'fixed':''}">${k!==null?esc(q.items[k]):'…'}</li>`).join('');
+      const used=q._seq.filter(k=>k!==null);
+      document.getElementById('pool').innerHTML=q._pool.map(k=>`<button class="tile" data-k="${k}" ${used.includes(k)?'disabled':''}>${esc(q.items[k])}</button>`).join('');
+      document.querySelectorAll('#pool .tile').forEach(b=>b.onclick=()=>{const free=q._seq.indexOf(null);if(free<0)return;q._seq[free]=+b.dataset.k;draw()});
+    };
+    document.getElementById('reset').onclick=()=>{q._seq=q.items.map((t,k)=>q._fix.includes(k)?k:null);draw()};
+    draw();
+  }
+  document.getElementById('check').onclick=()=>check(q);
+}
+function check(q){
+  let ok=0,tot=0,complete=true;const mark=S.mode==='ueben';
+  if(q.type==='mc'){const b=app.querySelector('.opt[aria-pressed="true"]');if(!b)complete=false;else{tot=1;ok=q._o[+b.dataset.j].k===q.ok?1:0;
+    if(mark)app.querySelectorAll('.opt').forEach((x,j)=>{if(q._o[j].k===q.ok)x.classList.add('res-ok');else if(x===b)x.classList.add('res-bad')})}}
+  if(q.type==='order'){if(q._seq.includes(null))complete=false;else{const lis=document.querySelectorAll('#seq li');q._seq.forEach((k,j)=>{if(q._fix.includes(j))return;tot++;if(k===j){ok++;if(mark)lis[j].classList.add('res-ok')}else if(mark)lis[j].classList.add('res-bad')})}}
+  if(q.type==='match'){const sels=[...app.querySelectorAll('select')];if(sels.some(s=>!s.value))complete=false;else sels.forEach((s,k)=>{tot++;const r=s.value===q.rows[k][1];if(r)ok++;if(mark)s.classList.add(r?'res-ok':'res-bad')})}
+  if(q.type==='sort'){const rows=[...app.querySelectorAll('.sortrow')];if(rows.some(r=>!r.querySelector('[aria-pressed="true"]')))complete=false;else rows.forEach((r,j)=>{tot++;const b=r.querySelector('[aria-pressed="true"]');const right=+b.dataset.b===q._it[j].ok;if(right)ok++;if(mark)r.classList.add(right?'res-ok':'res-bad')})}
+  const fb=document.getElementById('fb');
+  if(!complete){fb.innerHTML='<p class="feedback bad">Bitte erst alles ausfüllen.</p>';return}
+  const pts=Math.round(q.pts*ok/tot*2)/2;S.score+=pts;S.perSt[q.st]+=pts;if(ok<tot)S.wrong.push(q);
+  if(S.mode==='check'){S.i++;show();window.scrollTo({top:0});return}
+  app.querySelectorAll('.opt,.tile,.choice button,select').forEach(b=>b.disabled=true);
+  fb.innerHTML=`<p class="feedback ${ok===tot?'ok':'bad'}">${ok===tot?'Richtig!':ok?'Teilweise richtig.':'Leider falsch.'} +${fmt(pts)}</p><p class="why"><b>So ist es richtig:</b> ${esc(q.why)}</p>`;
+  const c=document.getElementById('check');c.textContent=S.i+1<S.list.length?'Weiter':'Zum Ergebnis';c.onclick=()=>{S.i++;show();window.scrollTo({top:0})};
+  bar();
+}
+function rowsHTML(){return `<div class="rows">${ST.map((s,k)=>`<div class="row"><span>${s}</span><div class="track"><div class="fill" style="width:${S.maxSt[k]?S.perSt[k]/S.maxSt[k]*100:0}%;background:var(${SC[k]})"></div></div><span>${fmt(S.perSt[k])}/${S.maxSt[k]}</span></div>`).join('')}</div>`}
+function finishUeben(){
+  bar();
+  app.innerHTML=`<div class="card">
+   <p class="eyebrow">Übung · Niveau ${S.level==='basis'?'Basis':'Sprinter'} · ohne Note</p>
+   <div class="result-big">${fmt(S.score)} / ${S.max}</div>
+   ${rowsHTML()}
+   ${S.wrong.length?`<h3>Schau dir das noch einmal an:</h3><div class="review">${S.wrong.map(q=>`<div><b>${esc(q.title)}:</b> ${esc(q.why)}</div>`).join('')}</div>`:'<p>Alles richtig. Du bist bereit für den Abschluss-Check.</p>'}
+   <div class="actions"><button class="btn ghost" id="again">Zurück zur Auswahl</button><button class="btn" id="tochk">Zum Abschluss-Check</button></div></div>`;
+  document.getElementById('again').onclick=menu;document.getElementById('tochk').onclick=()=>begin('check');
+}
+function finishCheck(){
+  document.getElementById('bar').hidden=true;
+  const p=Math.round(S.score/S.max*1000)/10, nt=note(S.score/S.max*100);
+  const old=load();const n=(old&&old.name===S.name?old.n||0:0)+1;
+  const t=Math.floor(Date.now()/60000);
+  const last={p:S.score,m:S.max,note:nt,t,n,code:makeCode(S.name,Math.round(S.score*2),S.max*2,t,n)};
+  if(S.keep)save({name:S.name,n,last});
+  const weak=ST.filter((s,k)=>S.maxSt[k]&&S.perSt[k]/S.maxSt[k]<0.6);
+  codeScreen(S.name,last,false,weak,p);
+}
+function codeScreen(name,last,fromStore,weak,p){
+  document.getElementById('bar').hidden=true;
+  app.innerHTML=`<div class="card check">
+   <p class="eyebrow">Abschluss-Check · ${esc(name)}</p>
+   <div class="result-big">Note ${esc(last.note)}</div>
+   <p><b>${fmt(last.p)} von ${last.m} Punkten</b>${p!==undefined?` (${fmt(p)} %)`:''} · ${new Date(last.t*60000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})} · Versuch ${last.n}</p>
+   ${!fromStore?rowsHTML():''}
+   ${weak&&weak.length?`<div class="warn"><b>Das solltest du noch üben:</b> ${weak.map(esc).join(', ')}</div>`:''}
+   <h3>Dein Abgabe-Code</h3>
+   <div class="code" id="code">${esc(last.code)}</div>
+   <div class="actions"><button class="btn" id="copy">Code kopieren</button><span class="how" id="copied"></span></div>
+   <div class="note"><b>So gibst du ab:</b><br>1. Tippe auf „Code kopieren“.<br>2. Öffne die Aufgabe in Teams.<br>3. Füge den Code in das Antwortfeld ein und gib ab.<br>Du kannst den Check noch einmal machen und einen neuen Code abgeben. Es zählt der neueste Code bis zur Frist.</div>
+   ${!S.keep&&!fromStore?'<p class="warn">Dein Ergebnis wird auf diesem iPad nicht gespeichert. Kopiere den Code jetzt.</p>':''}
+   <div class="actions"><button class="btn ghost" id="menu">Zurück zur Auswahl</button></div></div>`;
+  document.getElementById('copy').onclick=async()=>{
+    const c=last.code;let ok=false;
+    try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+    if(!ok){const r=document.createRange();r.selectNodeContents(document.getElementById('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
+    document.getElementById('copied').textContent=ok?'Kopiert.':'Markiere den Code und kopiere ihn selbst.';
+  };
+  document.getElementById('menu').onclick=()=>{if(!S.name){S.name=name;S.keep=true}menu()};
+}
+login();
+</script>
+</body>
+</html>

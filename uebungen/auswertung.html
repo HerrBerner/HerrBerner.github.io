@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Auswertung Abgabe-Codes</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;
+  --bg:#f3f5f4; --panel:#fff; --ink:#1b2620; --muted:#55645b; --line:#cfdad2; --accent:#2e5e3a; --accent-ink:#fff; --soft:#e3efe5;
+  --ok:#1f7a3a; --ok-bg:#e3f3e7; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#8a5a00; --warn-bg:#fff3d6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121814; --panel:#1b231e; --ink:#e7efe9; --muted:#a6b5ab; --line:#33433a; --soft:#22322a; --accent:#8fd0a0; --accent-ink:#10251a;
+  --ok:#6fd38a; --ok-bg:#16301f; --bad:#ff8a80; --bad-bg:#3a1c1a; --warn:#f2c35b; --warn-bg:#33280f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px}
+h1{margin:0;font-size:clamp(1.6rem,5vw,2.2rem)} h2{margin:0;font-size:1.25rem}
+p{margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+textarea,input,select{font:inherit;font-size:1rem;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:10px}
+textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.btn{font:inherit;font-size:1rem;font-weight:700;border:0;border-radius:10px;padding:10px 18px;min-height:44px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.how{color:var(--muted);font-size:.95rem}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.98rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.missing td{background:var(--bad-bg)}
+tr.late td{background:var(--warn-bg)}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:.85rem;font-weight:700}
+.tag.bad{background:var(--bad-bg);color:var(--bad)} .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.ok{background:var(--ok-bg);color:var(--ok)}
+.msg{border-radius:10px;padding:10px 12px;font-size:.95rem}
+.msg.bad{background:var(--bad-bg)} .msg.warn{background:var(--warn-bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Auswertung der Abgabe-Codes</h1>
+    <p class="how">Nur für die Lehrkraft. Diese Seite ist nicht verlinkt. Alles bleibt in diesem Browser, nichts wird verschickt.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>1. Codes einfügen</h2>
+      <p class="how">Kopiere die Abgaben aus Teams hier hinein. Anderer Text darf dabei sein, die Seite sucht die Codes selbst heraus.</p>
+      <textarea id="codes" placeholder="GEN1-…"></textarea>
+    </div>
+    <div class="card">
+      <h2>2. Klassenliste (einmalig)</h2>
+      <p class="how">Ein Name pro Zeile (Vor- und Nachname wie in Teams). Wer keinen gültigen Code hat, bekommt eine 6. Die Liste wird nur in diesem Browser gespeichert.</p>
+      <textarea id="liste" placeholder="Lea Muster&#10;Ben Beispiel"></textarea>
+      <label class="actions"><input type="checkbox" id="keepList" style="width:22px;height:22px"> <span>Liste in diesem Browser merken</span></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="grid2">
+      <label>Übung<select id="check"></select></label>
+      <label>Abgabefrist (optional)<input type="datetime-local" id="frist"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="run">Auswerten</button>
+      <button class="btn ghost" id="copy">Tabelle kopieren (für Excel)</button>
+      <button class="btn ghost" id="csv">Als CSV speichern</button>
+      <span class="how" id="info"></span>
+    </div>
+  </div>
+  <div class="card" id="out" hidden></div>
+</div>
+<script>
+/* CHECKS: id → Salt und Titel. Muss zur jeweiligen Übungsseite passen. */
+const CHECKS={
+  GEN1:{salt:'esk-nw10-genetik-2026',titel:'Genetik-Check NW-WP 10 (Genetik I)'}
+};
+const NOTEN=[[95.67,'1+'],[91.33,'1'],[87,'1–'],[82.33,'2+'],[77.67,'2'],[73,'2–'],[68.33,'3+'],[63.67,'3'],[59,'3–'],[54.33,'4+'],[49.67,'4'],[45,'4–'],[36,'5+'],[27,'5'],[18,'5–'],[12,'6+'],[6,'6'],[0,'6–']];
+const note=p=>NOTEN.find(n=>p>=n[0])[1];
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function b32dec(s){let bits=0,val=0;const out=[];for(const ch of s){const v=B32.indexOf(ch);if(v<0)throw 0;val=(val<<5)|v;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}val&=255}return new Uint8Array(out)}
+function cyrb53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function chk(salt,s){let h=cyrb53(salt+'|'+s),o='';for(let i=0;i<6;i++){o+=B32[h%32];h=Math.floor(h/32)}return o}
+function decode(raw){
+  const m=raw.toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').match(/^([A-Z0-9]+)-(.*)$/);if(!m)return{err:'unlesbar'};
+  const id=m[1],c=CHECKS[id];if(!c)return{err:'unbekannte Übung'};
+  const body=m[2].replace(/[^0-9A-Z]/g,'');if(body.length<10)return{err:'zu kurz'};
+  try{
+    const s=new TextDecoder('utf-8',{fatal:true}).decode(b32dec(body.slice(0,-6)));
+    if(chk(c.salt,s)!==body.slice(-6))return{err:'Prüfsumme falsch (Code verändert?)'};
+    const f=s.split('|');if(f[0]!==id||f.length!==6)return{err:'unlesbar'};
+    return{id,name:f[1],p:+f[2]/2,m:+f[3]/2,t:+f[4],n:+f[5]};
+  }catch(e){return{err:'unlesbar'}}
+}
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=x=>String(x).replace('.',',');
+const dt=t=>new Date(t*60000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+const LKEY='auswertungKlassenliste';
+const sel=document.getElementById('check');
+sel.innerHTML=Object.entries(CHECKS).map(([k,v])=>`<option value="${k}">${esc(v.titel)}</option>`).join('');
+try{const l=localStorage.getItem(LKEY);if(l){document.getElementById('liste').value=l;document.getElementById('keepList').checked=true}}catch(e){}
+let ROWS=[];
+document.getElementById('run').onclick=()=>{
+  const id=sel.value, txt=document.getElementById('codes').value;
+  const keep=document.getElementById('keepList').checked, liste=document.getElementById('liste').value;
+  try{keep?localStorage.setItem(LKEY,liste):localStorage.removeItem(LKEY)}catch(e){}
+  const fr=document.getElementById('frist').value, frist=fr?Math.floor(new Date(fr).getTime()/60000):null;
+  const found=[...txt.toUpperCase().matchAll(/\b([A-Z0-9]{3,6})-([0-9A-Z]{1,6}(?:-[0-9A-Z]{1,6})+)/g)].map(x=>x[0]);
+  const bad=[],best=new Map();let other=0;
+  for(const c of found){const d=decode(c);if(d.err){if(d.err!=='unbekannte Übung')bad.push([c,d.err]);continue}
+    if(d.id!==id){other++;continue}
+    const k=norm(d.name), late=frist!==null&&d.t>frist;d.late=late;
+    const cur=best.get(k);
+    // es zählt der neueste Code bis zur Frist; Codes nach der Frist nur, wenn es keinen vorher gibt
+    if(!cur||(cur.late&&!late)||(cur.late===late&&d.t>cur.t))best.set(k,d);
+  }
+  const names=liste.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  ROWS=[];const used=new Set();
+  for(const nm of names){const d=best.get(norm(nm));
+    if(d){used.add(norm(nm));ROWS.push({name:nm,p:d.p,m:d.m,proz:Math.round(d.p/d.m*1000)/10,note:d.late?'?':note(d.p/d.m*100),t:d.t,n:d.n,status:d.late?'nach Frist':'ok'})}
+    else ROWS.push({name:nm,p:'',m:'',proz:'',note:'6',t:null,n:'',status:'nicht abgegeben'})}
+  for(const [k,d] of best){if(used.has(k))continue;ROWS.push({name:d.name,p:d.p,m:d.m,proz:Math.round(d.p/d.m*1000)/10,note:d.late?'?':note(d.p/d.m*100),t:d.t,n:d.n,status:names.length?'nicht in Liste':(d.late?'nach Frist':'ok')})}
+  if(!names.length)ROWS.sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const out=document.getElementById('out');out.hidden=false;
+  const cnt=ROWS.filter(r=>r.status==='ok').length, miss=ROWS.filter(r=>r.status==='nicht abgegeben').length;
+  out.innerHTML=`<h2>${esc(CHECKS[id].titel)}</h2>
+   <p class="how">${cnt} gültige Abgaben · ${miss} ohne Abgabe (Note 6) · ${found.length} Codes gefunden. Bei mehreren Codes einer Person zählt der neueste bis zur Frist.</p>
+   ${bad.length?`<div class="msg bad"><b>Ungültige Codes:</b><br>${bad.map(([c,e])=>`${esc(c)}: ${esc(e)}`).join('<br>')}</div>`:''}
+   ${other?`<div class="msg warn">${other} Codes gehören zu einer anderen Übung und wurden nicht gezählt.</div>`:''}
+   ${ROWS.some(r=>r.status==='nicht in Liste')?'<div class="msg warn">Einige Namen passen nicht zur Klassenliste (Tippfehler?). Sie stehen unten in der Tabelle.</div>':''}
+   ${ROWS.some(r=>r.status==='nach Frist')?'<div class="msg warn">Codes nach der Frist sind mit „?“ markiert. Du entscheidest selbst.</div>':''}
+   <div class="tablewrap"><table><thead><tr><th>Name</th><th>Punkte</th><th>%</th><th>Note</th><th>Abgabe</th><th>Versuch</th><th>Status</th></tr></thead><tbody>
+   ${ROWS.map(r=>`<tr class="${r.status==='nicht abgegeben'?'missing':r.status==='ok'?'':'late'}"><td>${esc(r.name)}</td><td class="num">${r.p===''?'':fmt(r.p)+' / '+r.m}</td><td class="num">${r.proz===''?'':fmt(r.proz)}</td><td><b>${esc(r.note)}</b></td><td>${r.t?dt(r.t):''}</td><td class="num">${r.n}</td><td><span class="tag ${r.status==='ok'?'ok':r.status==='nicht abgegeben'?'bad':'warn'}">${esc(r.status)}</span></td></tr>`).join('')}
+   </tbody></table></div>`;
+  document.getElementById('info').textContent='';
+};
+function tsv(sep){const h=['Name','Punkte','Höchstpunktzahl','Prozent','Note','Abgabe','Versuch','Status'];
+  const q=v=>sep===';'?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  return [h,...ROWS.map(r=>[r.name,r.p===''?'':fmt(r.p),r.m,r.proz===''?'':fmt(r.proz),r.note,r.t?dt(r.t):'',r.n,r.status])].map(row=>row.map(q).join(sep)).join('\n')}
+document.getElementById('copy').onclick=async()=>{if(!ROWS.length)return;let ok=false;try{await navigator.clipboard.writeText(tsv('\t'));ok=true}catch(e){}
+  document.getElementById('info').textContent=ok?'Kopiert. In Excel einfügen.':'Kopieren nicht möglich, bitte CSV nutzen.'};
+document.getElementById('csv').onclick=()=>{if(!ROWS.length)return;const b=new Blob(['﻿'+tsv(';')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Auswertung_'+sel.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+</script>
+</body>
+</html>
