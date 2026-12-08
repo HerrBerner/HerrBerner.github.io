@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 580" width="800" height="580" font-family="Arial, Helvetica, sans-serif">
+  <title>Schema des Gehirns von der Seite mit den Buchstaben A bis E</title>
+  <rect width="800" height="580" fill="#ffffff"/>
+  <!-- Kleinhirn (hinten unten) -->
+  <ellipse cx="560" cy="388" rx="92" ry="54" fill="#f0a868" stroke="#7a4e1d" stroke-width="4"/>
+  <g fill="none" stroke="#7a4e1d" stroke-width="2.5" opacity=".75">
+    <path d="M482,372 Q560,350 640,372"/><path d="M476,392 Q560,372 646,392"/><path d="M484,412 Q560,394 640,412"/><path d="M500,430 Q560,416 622,430"/>
+  </g>
+  <!-- Großhirn -->
+  <path d="M150,335 C88,255 112,125 248,82 C360,44 522,52 612,122 C694,184 704,272 646,322 C606,352 546,352 504,342 L300,352 C228,362 180,364 150,335 Z" fill="#c9c1f0" stroke="#4b3f8c" stroke-width="4"/>
+  <g fill="none" stroke="#4b3f8c" stroke-width="2.5" opacity=".55">
+    <path d="M210,130 Q250,170 230,220 Q215,260 250,290"/><path d="M300,90 Q330,140 300,180 Q280,215 320,240"/>
+    <path d="M400,70 Q430,120 400,160 Q380,200 420,230"/><path d="M500,80 Q530,130 505,170 Q485,205 525,235"/>
+    <path d="M590,130 Q610,175 585,210 Q570,245 600,280"/><path d="M160,240 Q200,250 210,300"/>
+  </g>
+  <!-- Stammhirn -->
+  <path d="M372,318 C366,380 372,430 380,472 L426,472 C434,430 442,380 436,318 Z" fill="#8cc3e3" stroke="#1d5f86" stroke-width="4"/>
+  <!-- Rückenmark -->
+  <path d="M386,472 L420,472 L415,566 L391,566 Z" fill="#d5d8de" stroke="#555a66" stroke-width="4"/>
+  <!-- Zwischenhirn -->
+  <ellipse cx="404" cy="300" rx="62" ry="38" fill="#f7d774" stroke="#8a6a00" stroke-width="4"/>
+  <!-- Richtungsangaben -->
+  <text x="40" y="560" font-size="24" fill="#5d5a6e">◀ vorne (Stirn)</text>
+  <text x="600" y="560" font-size="24" fill="#5d5a6e">hinten ▶</text>
+  <!-- Buchstaben -->
+  <g font-size="30" font-weight="700" text-anchor="middle" fill="#1f1d2b">
+    <circle cx="300" cy="190" r="24" fill="#fff" stroke="#1f1d2b" stroke-width="3"/><text x="300" y="201">A</text>
+    <circle cx="404" cy="300" r="24" fill="#fff" stroke="#1f1d2b" stroke-width="3"/><text x="404" y="311">B</text>
+    <circle cx="580" cy="400" r="24" fill="#fff" stroke="#1f1d2b" stroke-width="3"/><text x="580" y="411">C</text>
+    <line x1="296" y1="420" x2="376" y2="420" stroke="#1f1d2b" stroke-width="3"/>
+    <circle cx="272" cy="420" r="24" fill="#fff" stroke="#1f1d2b" stroke-width="3"/><text x="272" y="431">D</text>
+    <line x1="418" y1="525" x2="498" y2="525" stroke="#1f1d2b" stroke-width="3"/>
+    <circle cx="522" cy="525" r="24" fill="#fff" stroke="#1f1d2b" stroke-width="3"/><text x="522" y="536">E</text>
+  </g>
+</svg>
