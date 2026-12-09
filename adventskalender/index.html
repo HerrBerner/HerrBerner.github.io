@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wichtel-Adventskalender</title>
+<meta name="claude:search" content="Ein interaktiver Adventskalender als Kinderspiel: Hinter 24 Türchen warten kleine Rätsel aus Mathe, Deutsch, Sachunterricht, Musik und Englisch in zwei Schwierigkeitsstufen. Nach jedem gelösten Rätsel bauen zwei Weihnachtswichtel ihr Holzhaus weiter aus oder machen Unsinn. Nachtblaue Winterszene mit Schnee, Holztür, Vorlesefunktion und Tipps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, flüsternde Wichtel – ein Spiel für Kinder.
+   IDEA: eine kleine Wichteltür aus Holz, die nachts im Schnee wächst.
+   PICTURE: die Winterszene mit dem Wichtelhaus, die mit jedem Rätsel mehr Teile bekommt.
+   COLOUR and TYPE: Nachtblau, helles Holz, Mützenrot und Gold; Rot/Grün nie allein als Signal. Mountains of Christmas + Nunito.
+   LAYOUT: Szene oben, darunter 24 Holztürchen im Raster; Rätsel als Holzrahmen-Fenster. */
+:root{color-scheme:dark;--night:#0d1d3a;--night2:#1d3767;--wood:#ecd0a0;--wood2:#d2a56a;--woodd:#7d4f25;--red:#c33240;--gold:#f5c54f;--blue:#7cc4ff;--snow:#f7f9fc;--ink:#2a1f17;--card:#fff8ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,var(--night2),var(--night) 70%);color:var(--snow);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+h1,h2,.xmas{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 6px;max-width:1100px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(30px,5vw,46px);color:var(--gold);text-shadow:0 2px 0 #00000055}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid #ffffff33;background:#ffffff14;color:var(--snow);font-weight:800}
+.pill[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.pill.me{background:var(--wood);color:var(--ink);border-color:var(--wood2)}
+</style>
+<header class="top">
+  <h1>Wichtel-Adventskalender</h1>
+  <div class="ctl">
+    <button class="pill me" id="bPlayer" title="Spieler wechseln">Wer spielt?</button>
+    <button class="pill" id="bMusic" aria-pressed="true" title="Musik an/aus">♪ Musik</button>
+    <button class="pill" id="bSfx" aria-pressed="true" title="Geräusche an/aus">🔔 Geräusche</button>
+  </div>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+.stage{border-radius:22px;overflow:hidden;border:6px solid var(--wood2);box-shadow:0 14px 40px #0008,inset 0 0 0 2px var(--woodd);background:#10224a}
+.stage svg{display:block;width:100%;height:auto}
+.info{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;margin:14px 2px 18px}
+.info p{margin:0}
+.who{font-size:19px}
+.who b{color:var(--gold)}
+.lnk{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:44px;padding:0 4px}
+.prog{font-weight:800;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+.door{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:48% 48% 10px 10px/34% 34% 10px 10px;background:linear-gradient(180deg,var(--wood),var(--wood2));color:var(--woodd);box-shadow:inset 0 0 0 4px #b98549,0 6px 0 #5a3618,0 10px 18px #0006;transition:transform .15s}
+.door:hover{transform:translateY(-3px)}
+.door::before{content:"";position:absolute;inset:18% 30% 8%;background:repeating-linear-gradient(90deg,#0000 0 30%,#8a5a2b26 30% 34%)}
+.door .num{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(26px,5vw,40px)/1 Nunito,sans-serif}
+.door .knob{position:absolute;right:16%;top:58%;width:9px;height:9px;border-radius:50%;background:var(--woodd)}
+.door .tag{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-size:13px;font-weight:800;white-space:nowrap}
+.door.lock{filter:saturate(.35) brightness(.55)}
+.door.today{box-shadow:inset 0 0 0 4px var(--gold),0 0 0 4px var(--gold),0 6px 0 #5a3618,0 0 28px #f5c54faa;animation:wig 2.4s infinite}
+.door.done{background:linear-gradient(180deg,#3a2a1a,#24180e);color:var(--gold);box-shadow:inset 0 0 0 4px #b98549,inset 0 0 26px #f5c54f66,0 6px 0 #5a3618}
+.door.done::before{display:none}
+@keyframes wig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-3deg)}94%{transform:rotate(3deg)}}
+.foot{margin-top:22px;font-size:14px;opacity:.75;text-align:center}
+</style>
+<main>
+  <div class="stage" id="stage" aria-label="Das Haus der Wichtel"></div>
+  <div class="info">
+    <p class="who" id="who"></p>
+    <p class="prog" id="prog"></p>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Der Spielstand wird auf diesem Gerät gespeichert. Jeden Tag geht ein neues Türchen auf.</p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#05101fcc;display:none;align-items:flex-start;justify-content:center;padding:max(3vh,12px) 12px;overflow-y:auto;z-index:10}
+.ov.on{display:flex}
+.pn{position:relative;width:min(720px,100%);background:var(--card);color:var(--ink);border-radius:26px;border:8px solid var(--wood2);box-shadow:inset 0 0 0 3px var(--woodd),0 20px 60px #000a;padding:clamp(18px,4vw,32px);animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.pn h2{margin:0 0 10px;font-size:clamp(30px,5vw,42px);color:var(--red)}
+.pn p{margin:0 0 12px}
+.big{font-size:clamp(19px,3vw,22px);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:52px;padding:10px 20px;border-radius:16px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 0 #7d1c26}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #a97f1c}
+.btn.soft{background:#efe2c8;color:var(--ink);box-shadow:0 4px 0 #c9b28a}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.x{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#efe2c8;color:var(--ink);font-size:22px;font-weight:800}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 50px 10px 0}
+.chip{padding:3px 12px;border-radius:14px;background:#efe2c8;font-weight:800;font-size:14px}
+.show{font-size:clamp(34px,7vw,52px);letter-spacing:4px;text-align:center;margin:10px 0;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.opt{min-height:64px;padding:10px 12px;border-radius:18px;border:3px solid #d9c29a;background:#fff;color:var(--ink);font-weight:800;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.opt .e{font-size:38px;line-height:1.1}
+.opt.ok{border-color:var(--gold);background:#fff1c2;box-shadow:0 0 0 4px var(--gold)}
+.opt.ok::before{content:"✓ richtig";font-size:14px;color:#6b4a00}
+.opt.no{opacity:.45;border-style:dashed;animation:shk .4s}
+.opt.no::before{content:"✗";font-size:16px}
+@keyframes shk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.fb{min-height:28px;margin-top:12px;font-weight:800}
+.hint{margin-top:12px;padding:12px 14px;border-radius:14px;background:#e6f2ff;border-left:6px solid #3d7cc9}
+.hint.sol{background:#fff1c2;border-left-color:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,76px));gap:10px;justify-content:center;margin-top:12px}
+.pad button{min-height:58px;border-radius:14px;border:3px solid #d9c29a;background:#fff;font-size:24px;font-weight:800;color:var(--ink)}
+.disp{margin:10px auto 0;width:min(240px,100%);min-height:64px;border-radius:14px;border:3px solid var(--wood2);background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;letter-spacing:2px}
+.disp small{font-size:18px;margin-left:8px}
+.slots{min-height:64px;margin-top:12px;padding:8px;border-radius:14px;border:3px dashed var(--wood2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.tile{min-width:56px;min-height:56px;padding:6px 14px;border-radius:12px;border:3px solid #d9c29a;background:#fff;font-size:24px;font-weight:800;color:var(--ink)}
+.tile.in{background:#fff1c2;border-color:var(--gold)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
+.lv button{min-height:110px;border-radius:20px;border:4px solid var(--wood2);background:#fff;color:var(--ink);font-weight:800;font-size:22px}
+.lv small{display:block;font-size:15px;font-weight:700;opacity:.75}
+.ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.ppl button{min-height:130px;border-radius:22px;border:4px solid var(--wood2);background:#fff;color:var(--ink);font:700 clamp(32px,6vw,44px)/1.1 "Mountains of Christmas",serif}
+.ppl small{display:block;font:700 16px Nunito,sans-serif;opacity:.7;margin-top:6px}
+.fld{display:block;margin-top:12px;font-weight:800}
+.fld span{display:block;font-size:15px}
+.fld div{display:flex;gap:8px;margin-top:4px}
+.fld input{flex:1;min-height:52px;font:700 20px Nunito,sans-serif;padding:6px 12px;border-radius:12px;border:3px solid var(--wood2)}
+.dice{min-width:52px;border-radius:12px;border:3px solid var(--wood2);background:#fff;font-size:24px}
+.mini{border-radius:16px;overflow:hidden;border:4px solid var(--wood2);margin:6px 0 12px;background:#10224a}
+.mini svg{display:block;width:100%;height:auto}
+.stars{font-size:40px;letter-spacing:6px;text-align:center}
+.conf{position:fixed;top:-30px;font-size:26px;pointer-events:none;z-index:20;animation:cf 2.2s linear forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+.tn{display:inline-block;padding:2px 10px;border-radius:10px;transition:background .1s}
+.tn.hot{background:var(--gold)}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="pn" id="pn"></div></div>
+
+<script>
+{
+/* ---------- Rätsel: 24 Tage, je leicht (L) und schwer (S) ---------- */
+const T=[
+{s:"Mathe",a:"{A} und {B} haben Fenster in ihr Haus gebaut. Jetzt können sie rausgucken. Und du kannst reingucken!",
+L:{t:"c",q:"Wie viele Sterne siehst du?",show:"⭐⭐⭐⭐⭐",o:["4","5","6"],r:1,h:["Tippe mit dem Finger auf jeden Stern und zähle laut mit.","Es sind mehr als 4 Sterne."],sol:"Es sind 5 Sterne."},
+S:{t:"n",q:"In der Wichtelwerkstatt liegen 27 Geschenke. Die Wichtel packen 15 neue Geschenke dazu. Wie viele Geschenke sind es jetzt?",r:42,h:["Rechne zuerst die Zehner: 20 + 10 = 30.","Jetzt die Einer: 7 + 5 = 12. Und dann 30 + 12."],sol:"27 + 15 = 42"}},
+{s:"Deutsch",a:"{A} und {B} haben einen kleinen Zaun gebaut. Damit kein Schneehase durch den Garten hoppelt.",
+L:{t:"c",q:"Welches Wort fängt mit S an?",say:"Welches Wort fängt mit Sss an?",o:["🍎|Apfel","🌞|Sonne","🐭|Maus"],r:1,h:["Sprich die Wörter ganz langsam: Aaapfel, Sssonne, Mmmaus.","Bei S zischt es am Anfang, wie bei einer Schlange: sss."],sol:"Sonne fängt mit S an."},
+S:{t:"c",q:"Wie viele Silben hat das Wort Weihnachtsmann?",o:["2","3","4"],r:1,h:["Sprich das Wort langsam und klatsche bei jedem Teil.","So fängt es an: Weih (klatsch), nachts (klatsch) …"],sol:"Weih · nachts · mann: 3 Silben."}},
+{s:"Sachunterricht",a:"Eine Leiter! {B} will damit aufs Dach klettern und die Sterne zählen.",
+L:{t:"c",q:"Es ist kalt und es schneit. Was ziehst du an?",o:["🩳|kurze Hose","🧤|Handschuhe","🕶️|Sonnenbrille"],r:1,h:["Was hält deine Hände warm?","Man zieht sie über die Finger."],sol:"Handschuhe halten die Hände warm."},
+S:{t:"c",q:"Bei wie viel Grad wird Wasser zu Eis?",o:["100 °C","10 °C","0 °C","20 °C"],r:2,h:["Bei 100 °C kocht Wasser. Für Eis muss es sehr kalt sein.","Die Zahl ist genau die Grenze zwischen Plus-Graden und Minus-Graden."],sol:"Bei 0 °C gefriert Wasser zu Eis."}},
+{s:"Musik",a:"Ein Briefkasten! Jetzt könnt ihr den Wichteln einen Brief schreiben. Legt ihn einfach vor die Wichteltür.",
+L:{t:"c",q:"Hör gut zu! Wie oft klingelt das Glöckchen?",snd:{k:"bells",n:3},o:["🔔🔔|2-mal","🔔🔔🔔|3-mal","🔔🔔🔔🔔|4-mal"],r:1,h:["Drück noch einmal auf ▶ und zähle mit den Fingern mit.","Es klingelt öfter als 2-mal."],sol:"Das Glöckchen klingelt 3-mal."},
+S:{t:"c",q:"Hör dir die drei Töne an. Welcher Ton ist am höchsten?",snd:{k:"tones",f:[330,523,392]},o:["Ton 1","Ton 2","Ton 3"],r:1,h:["Ein hoher Ton klingt hell und piepsig, wie ein kleiner Vogel.","Ton 1 ist der tiefste. Vergleiche jetzt Ton 2 und Ton 3."],sol:"Ton 2 ist am höchsten."}},
+{s:"Englisch",a:"{A} hat eine Laterne aufgehängt. Jetzt ist es nachts nicht mehr so dunkel.",
+L:{t:"c",q:"Was heißt snow? (sprich: snou)",say:"Was heißt snou?",o:["❄️|Schnee","🌞|Sonne","🌳|Baum"],r:0,h:["Es ist weiß und kalt.","Daraus kann man einen Schneemann bauen."],sol:"snow heißt Schnee."},
+S:{t:"c",q:"Wie heißt Stern auf Englisch?",o:["tree","bell","star","snow"],r:2,h:["Das Wort hat 4 Buchstaben.","Es fängt mit s an, ist aber nicht snow."],sol:"Stern heißt auf Englisch star."}},
+{s:"Mathe",a:"Der Nikolaus war da! Er hat den Wichteln kleine Stiefel vor die Tür gestellt. {B} hat sofort alle Nüsse aufgefuttert.",
+L:{t:"c",q:"Der Nikolaus legt 2 Äpfel und 3 Nüsse in den Stiefel. Wie viele Sachen sind es zusammen?",show:"🍎🍎 + 🌰🌰🌰",o:["4","5","6"],r:1,h:["Zähle erst die Äpfel. Dann zähle bei den Nüssen weiter.","2 und noch 3 dazu: 3, 4, …"],sol:"2 + 3 = 5"},
+S:{t:"n",q:"Der Nikolaus verteilt 24 Schokoladen gerecht an 4 Kinder. Wie viele Schokoladen bekommt jedes Kind?",r:6,h:["Welche Zahl mal 4 ergibt 24?","4 · 5 = 20. Bis 24 fehlen noch 4."],sol:"24 : 4 = 6"}},
+{s:"Deutsch",a:"Oh nein! {A} und {B} haben das ganze Haus in Klopapier eingewickelt. Sie finden, das sieht aus wie Schnee. Hihi!",
+L:{t:"c",q:"Was reimt sich auf Maus?",o:["🐟|Fisch","🏠|Haus","🌙|Mond"],r:1,h:["Sprich laut: Maus, Fisch. Maus, Haus. Maus, Mond.","Ein Reimwort klingt am Ende gleich: …aus."],sol:"Maus und Haus reimen sich."},
+S:{t:"c",q:"Welches Wort ist ein Verb (Tunwort)?",o:["Schnee","kalt","backen","Mütze"],r:2,h:["Ein Verb sagt, was man tut.","Kannst du es machen? Ich …"],sol:"backen ist ein Verb: Ich backe."}},
+{s:"Mathe · Hockey",a:"Ein Adventskranz an der Tür! {A} hat ihn aus Tannenzweigen gebunden.",
+L:{t:"c",q:"Frieda spielt Hockey. Wo liegen mehr Bälle?",say:"Frieda spielt Hockey. Wo liegen mehr Bälle? Links oder rechts?",o:["⚪⚪⚪|links","⚪⚪⚪⚪⚪|rechts"],r:1,h:["Zähle die Bälle auf beiden Seiten.","Links sind 3 Bälle. Und rechts?"],sol:"Rechts sind 5 Bälle. 5 ist mehr als 3."},
+S:{t:"n",q:"Friedas Hockeyteam spielt drei Spiele: 4:2, 3:1 und 5:3. Friedas Tore stehen immer vorne. Wie viele Tore hat Friedas Team zusammen geschossen?",r:12,h:["Nimm nur die vordere Zahl von jedem Spiel: 4, 3 und 5.","4 + 3 = 7. Und jetzt noch + 5."],sol:"4 + 3 + 5 = 12"}},
+{s:"Sachunterricht",a:"Hatschi! {B} wollte backen und hat die Mehltüte fallen lassen. Jetzt ist überall Mehl. Und überall sind kleine Wichtel-Fußspuren!",
+L:{t:"c",q:"Welches Tier hält Winterschlaf?",o:["🐕|Hund","🦔|Igel","🐈|Katze"],r:1,h:["Das Tier schläft den ganzen Winter in einem Laubhaufen.","Es hat ganz viele Stacheln."],sol:"Der Igel hält Winterschlaf."},
+S:{t:"c",q:"Welches Tier hält KEINEN Winterschlaf?",o:["Igel","Fledermaus","Eichhörnchen","Siebenschläfer"],r:2,h:["Ein Tier wacht im Winter oft auf und sucht seine versteckten Nüsse.","Es hat einen buschigen Schwanz und klettert auf Bäume."],sol:"Das Eichhörnchen hält nur Winterruhe. Es wacht immer wieder auf und frisst."}},
+{s:"Musik · Singen",a:"{A} und {B} haben einen Schornstein gebaut. Jetzt ist es drinnen warm, und oben kommt Rauch raus.",
+L:{t:"c",q:"Ylvi singt mal laut und mal leise. Hör zu: Ist das zweite Klingeln lauter oder leiser?",snd:{k:"vol"},o:["🐘|lauter","🐭|leiser"],r:1,h:["Drück noch einmal auf ▶ und hör genau hin.","Das erste Klingeln ist ziemlich laut. Ist das zweite genauso laut?"],sol:"Das zweite Klingeln ist leiser."},
+S:{t:"c",q:"Ylvi liest Noten. Wie viele Linien hat ein Notensystem?",show:"🎼",o:["4","5","6"],r:1,h:["Schau in ein Liederbuch und zähle die Linien.","Es sind so viele Linien wie Finger an einer Hand."],sol:"Ein Notensystem hat 5 Linien."}},
+{s:"Englisch",a:"Ein Tannenbaum! {A} und {B} haben ihn zu zweit durch den Schnee geschleppt.",
+L:{t:"c",q:"Was heißt tree? (sprich: trie)",say:"Was heißt trie?",o:["🎁|Geschenk","🎄|Baum","🔔|Glocke"],r:1,h:["Er hat Nadeln und steht im Wald.","Man schmückt ihn an Weihnachten."],sol:"tree heißt Baum."},
+S:{t:"o",q:"Wie heißt Geschenk auf Englisch? Tippe die Buchstaben in der richtigen Reihenfolge.",it:["g","i","f","t"],j:"",h:["Das Wort fängt mit g an.","g, i, … Was fehlt noch?"],sol:"Geschenk heißt gift."}},
+{s:"Mathe",a:"Der Baum ist geschmückt! {B} hat dabei drei Kugeln an die eigene Mütze gehängt.",
+L:{t:"c",q:"Was kommt als Nächstes?",show:"⭐🔔⭐🔔⭐ ❓",o:["⭐|Stern","🔔|Glocke","🎄|Baum"],r:1,h:["Sprich mit: Stern, Glocke, Stern, Glocke, Stern …","Nach jedem Stern kommt immer dasselbe."],sol:"Nach dem Stern kommt die Glocke."},
+S:{t:"n",q:"Wie geht die Zahlenreihe weiter? 2, 4, 8, 16, …",r:32,h:["Schau, wie aus 2 die 4 wird und aus 4 die 8.","Jede Zahl wird verdoppelt: 16 + 16."],sol:"16 · 2 = 32"}},
+{s:"Deutsch",a:"{A} hat einen Besen gebastelt und das ganze Mehl weggefegt. Endlich wieder sauber!",
+L:{t:"c",q:"Wie viele Silben hat Kerze? Klatsch mit!",show:"🕯️",o:["1","2","3"],r:1,h:["Sprich das Wort langsam und klatsche dabei.","Ker (klatsch) …"],sol:"Ker · ze hat 2 Silben."},
+S:{t:"c",q:"Welches Wort schreibt man groß?",o:["backen","lecker","plätzchen","schnell"],r:2,h:["Nomen (Namenwörter) schreibt man groß.","Vor ein Nomen passt der, die oder das."],sol:"das Plätzchen. Plätzchen ist ein Nomen."}},
+{s:"Sachunterricht",a:"Ein Tisch und zwei Stühle! Jetzt können die Wichtel draußen frühstücken. Brrr, ganz schön kalt!",
+L:{t:"c",q:"Die Sonne scheint und es wird warm. Was passiert mit dem Schneemann?",show:"☃️ ☀️",o:["💧|Er schmilzt.","📏|Er wächst.","😴|Er schläft."],r:0,h:["Was passiert mit Eis in deiner warmen Hand?","Aus dem Schnee wird Wasser."],sol:"Der Schneemann schmilzt. Aus Schnee wird Wasser."},
+S:{t:"c",q:"Eis ist fest. Wasser ist flüssig. Und Wasserdampf ist …",o:["fest","flüssig","gasförmig"],r:2,h:["Wasserdampf siehst du, wenn Wasser im Topf kocht.","Dampf ist wie Luft. Man kann ihn nicht festhalten."],sol:"Wasserdampf ist gasförmig."}},
+{s:"Mathe",a:"Plätzchen! {A} und {B} haben gebacken. Ein paar haben sie schon genascht. Psst, nicht verraten!",
+L:{t:"c",q:"Auf dem Blech liegen 6 Plätzchen. Ein Wichtel nascht 2 davon. Wie viele sind noch da?",show:"🍪🍪🍪🍪🍪🍪",o:["3","4","5"],r:1,h:["Halte 6 Finger hoch und klappe 2 weg.","6 weniger 2 …"],sol:"6 − 2 = 4"},
+S:{t:"n",q:"Auf einem Blech liegen 4 Reihen mit je 6 Plätzchen. Wie viele Plätzchen sind das?",r:24,h:["Rechne 4 · 6.","6 + 6 + 6 + 6"],sol:"4 · 6 = 24"}},
+{s:"Mathe · Hockey",a:"Ein Schlitten! {B} ist damit schon dreimal den Schneehügel runtergesaust.",
+L:{t:"c",q:"Ein Hockeyball ist rund. Welche Form ist auch rund?",o:["⬛|Quadrat","🔺|Dreieck","⚪|Kreis"],r:2,h:["Rund heißt: Es hat keine Ecken.","Fahr mit dem Finger außen herum. Wo stößt du an keine Ecke?"],sol:"Der Kreis ist rund, wie ein Hockeyball."},
+S:{t:"n",q:"Ein Hockeyspiel hat 4 Viertel. Jedes Viertel dauert 15 Minuten. Wie viele Minuten wird gespielt?",u:"Min.",r:60,h:["Rechne 4 · 15.","15 + 15 = 30. Das brauchst du noch einmal."],sol:"4 · 15 = 60 Minuten. Das ist genau eine Stunde."}},
+{s:"Musik",a:"Besuch! Ein kleines Rentier ist vorbeigekommen. {A} hat ihm eine Möhre geschenkt.",
+L:{t:"c",q:"Hör zu: Klingelt der Schlitten beim zweiten Mal schneller oder langsamer?",snd:{k:"tempo"},o:["🐇|schneller","🐢|langsamer"],r:0,h:["Drück noch einmal auf ▶ und klatsch mit.","Das erste Klingeln ist gemütlich wie eine Schnecke."],sol:"Beim zweiten Mal klingelt es schneller."},
+S:{t:"c",q:"Welches Instrument ist ein Streichinstrument?",o:["🎺|Trompete","🎻|Geige","🥁|Trommel","🎷|Saxofon"],r:1,h:["Bei einem Streichinstrument streicht man mit einem Bogen über Saiten.","Man hält es beim Spielen unter das Kinn."],sol:"Die Geige ist ein Streichinstrument."}},
+{s:"Deutsch",a:"{A} und {B} haben das Klopapier abgehängt. Dafür hängt jetzt eine Girlande mit Sternen am Dach.",
+L:{t:"o",q:"Bau das Wort für das Bild. Tippe die Buchstaben der Reihe nach.",say:"Bau das Wort für Eis. Tippe die Buchstaben der Reihe nach.",show:"🧊",it:["E","I","S"],j:"",h:["Das Wort fängt mit E an.","E, I, … Welcher Buchstabe fehlt?"],sol:"EIS"},
+S:{t:"c",q:"Ein Baum, zwei …",o:["Baume","Bäume","Baums"],r:1,h:["Sprich die Wörter laut. Was klingt richtig?","Aus dem a wird ein ä."],sol:"ein Baum, zwei Bäume"}},
+{s:"Englisch",a:"Ein Wegweiser! Darauf steht, wie weit es bis zum Nordpol ist. Ganz schön weit!",
+L:{t:"c",q:"Welche Farbe ist red?",o:["🔵|blau","🔴|rot","🟡|gelb"],r:1,h:["Ein Feuerwehrauto hat diese Farbe.","Die Mützen der Wichtel haben auch diese Farbe."],sol:"red heißt rot."},
+S:{t:"c",q:"Welche Zahl ist twelve? (sprich: twelf)",say:"Welche Zahl ist twelf?",o:["2","20","12"],r:2,h:["Nach eleven (11) kommt twelve.","Es ist die Zahl, die nach 11 kommt."],sol:"twelve ist 12."}},
+{s:"Sachunterricht",a:"Achtung, Baustelle! {A} und {B} haben ein Schild aufgestellt: Psst, Wichtel schlafen! Sie waren vom vielen Bauen so müde.",
+L:{t:"c",q:"In welchem Monat ist Weihnachten?",o:["Juli","Dezember","April"],r:1,h:["Es ist der letzte Monat im Jahr.","Es ist jetzt gerade!"],sol:"Weihnachten ist im Dezember."},
+S:{t:"c",q:"Wie viele Tage hat der Dezember?",o:["28","30","31"],r:2,h:["Zähl die Monate an deinen Fingerknöcheln ab. Ein Monat auf einem Knöchel hat 31 Tage.","Silvester ist am letzten Tag im Dezember."],sol:"Der Dezember hat 31 Tage. Silvester ist am 31. Dezember."}},
+{s:"Mathe",a:"Zuckerstangen neben der Tür! {B} hat schon heimlich an einer geleckt.",
+L:{t:"c",q:"Welche Zahl ist die größte?",o:["5","2","9"],r:2,h:["Zähl laut: 1, 2, 3 … Welche Zahl kommt als letzte?","Die größte Zahl ist ganz nah an 10."],sol:"9 ist die größte Zahl."},
+S:{t:"c",q:"Die Wichtel stehen um 7:30 Uhr auf. Das Frühstück dauert 45 Minuten. Wann sind sie fertig?",o:["8:00 Uhr","8:15 Uhr","8:45 Uhr","7:75 Uhr"],r:1,h:["Von 7:30 Uhr bis 8:00 Uhr sind es 30 Minuten.","45 Minuten sind 30 Minuten und noch 15 Minuten."],sol:"7:30 Uhr + 45 Minuten = 8:15 Uhr"}},
+{s:"Deutsch · Singen",a:"{A} und {B} haben Milch auf den Tisch gestellt. Die ist für den Weihnachtsmann. Hoffentlich trinken sie sie nicht selbst aus …",
+L:{t:"c",q:"Was reimt sich auf Schnee?",o:["🍎|Apfel","🦌|Reh","🐟|Fisch"],r:1,h:["Schnee endet mit …ee.","Es ist ein Tier aus dem Wald."],sol:"Schnee und Reh reimen sich."},
+S:{t:"c",q:"Ylvi schreibt ihren Wunschzettel. Welcher Satz ist richtig geschrieben?",o:["ich wünsche mir ein mikrofon.","Ich wünsche mir ein Mikrofon.","Ich Wünsche mir ein mikrofon."],r:1,h:["Am Satzanfang schreibt man groß.","Nomen schreibt man groß, Verben klein."],sol:"Ich wünsche mir ein Mikrofon."}},
+{s:"Sachunterricht · Englisch",a:"Geschenke unter dem Baum! Was da wohl drin ist? {A} hat schon geschüttelt.",
+L:{t:"c",q:"Was brauchen Vögel im Winter?",o:["🕶️|Sonnenbrille","🌻|Körner","🧊|Eiswürfel"],r:1,h:["Im Winter finden Vögel wenig zu fressen.","Man kann es ins Vogelhäuschen streuen."],sol:"Vögel freuen sich im Winter über Körner."},
+S:{t:"o",q:"Bring das Weihnachtslied in die richtige Reihenfolge.",it:["We","wish","you","a","merry","Christmas"],j:" ",h:["Das Lied fängt mit We an.","We wish you … Wie geht es weiter?"],sol:"We wish you a merry Christmas"}},
+{s:"Mathe",a:"Frohe Weihnachten! {A} und {B} haben den Stern auf den Baum gesetzt und alle Lichter angemacht. Danke für deine Hilfe, {P}!",
+L:{t:"c",q:"Heute ist Heiligabend! Wie viele Kerzen brennen am Adventskranz?",show:"🕯️🕯️🕯️🕯️",o:["3","4","5"],r:1,h:["Tippe auf jede Kerze und zähle.","Es sind mehr als 3."],sol:"Es brennen 4 Kerzen."},
+S:{t:"n",q:"Frieda und Ylvi öffnen jede 24 Türchen. Wie viele Türchen sind das zusammen?",r:48,h:["Rechne 24 + 24.","20 + 20 = 40 und 4 + 4 = 8."],sol:"24 + 24 = 48"}}
+];
+
+const ORDER=[7,15,2,21,11,4,18,9,24,13,1,20,6,16,10,23,3,12,19,8,14,22,5,17];
+const NAMES=["Krümel","Funkel","Zimtstern","Pünktchen","Flöckchen","Tannzapf","Kakao","Schnuffel","Glitzer","Lebkuchen","Nuss","Wuschel"];
+const KEY="wichtelkalender-fy-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Spielstand ---------- */
+let S={cur:null,music:true,sfx:true,intro:false,p:{Frieda:{n:[],d:{}},Ylvi:{n:[],d:{}}}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.p)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S.cur?S.p[S.cur]:null;
+function openDay(){const n=new Date(),y=n.getFullYear(),m=n.getMonth();if(y>2026)return 24;if(y<2026||m<11)return 0;return Math.min(24,n.getDate())}
+
+/* ---------- Ton ---------- */
+let ac=null;
+function A(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}return ac}
+function tone(f,t,d,v,type){const c=A();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(v,c.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+d+0.05)}
+function bell(t,v){v=v||0.25;tone(1318,t,1.1,v);tone(2637,t,0.5,v*0.3);tone(659,t,0.8,v*0.25,"triangle")}
+const sfx={good(){if(!S.sfx)return;[523,659,784,1046].forEach((f,i)=>bell(i*0.12,0.12+i*0.02))},bad(){if(!S.sfx)return;tone(294,0,0.25,0.12,"triangle");tone(247,0.22,0.35,0.12,"triangle")},tap(){if(S.sfx)tone(880,0,0.08,0.05,"triangle")}};
+function playSnd(sp){
+  if(sp.k==="bells")for(let i=0;i<sp.n;i++)bell(0.2+i*0.75,0.3);
+  if(sp.k==="vol"){bell(0.2,0.45);bell(1.6,0.05)}
+  if(sp.k==="tempo"){for(let i=0;i<4;i++)bell(0.2+i*0.8,0.2);for(let i=0;i<7;i++)bell(4.0+i*0.24,0.2)}
+  if(sp.k==="tones")sp.f.forEach((f,i)=>{tone(f,0.2+i*1,0.8,0.25,"triangle");setTimeout(()=>{const e=$("tn"+i);if(e){e.classList.add("hot");setTimeout(()=>e.classList.remove("hot"),800)}},200+i*1000)});
+}
+/* Jingle Bells (traditionell, 1857) als leise Spieluhr */
+const MEL=[[330,1],[330,1],[330,2],[330,1],[330,1],[330,2],[330,1],[392,1],[262,1.5],[294,.5],[330,4],[349,1],[349,1],[349,1.5],[349,.5],[349,1],[330,1],[330,1],[330,.5],[330,.5],[330,1],[294,1],[294,1],[330,1],[294,2],[392,2]];
+let mTimer=null;
+function music(){clearTimeout(mTimer);if(!S.music||!A())return;let t=0.1;MEL.forEach(([f,b])=>{tone(f*2,t,b*0.3,0.035);tone(f,t,b*0.3,0.02,"triangle");t+=b*0.3});mTimer=setTimeout(music,(t+5)*1000)}
+let started=false;function startAudio(){if(started)return;started=true;A();music()}
+
+/* ---------- Vorlesen ---------- */
+function speak(txt){try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/\p{Extended_Pictographic}|️|❓/gu,"").replace(/·/g,"mal"));u.lang="de-DE";u.rate=0.9;const v=ss.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+
+/* ---------- Szene: das Wichtelhaus ---------- */
+function gnome(x,b,striped){
+  const hat=striped?`<path d="M${x-19} ${b-40} Q${x-6} ${b-98} ${x+24} ${b-104} Q${x+8} ${b-80} ${x+19} ${b-40}Z" fill="#c33240"/><path d="M${x-16} ${b-52} L${x+17} ${b-52} M${x-11} ${b-66} L${x+15} ${b-66} M${x-5} ${b-80} L${x+12} ${b-80}" stroke="#fff" stroke-width="5"/>`
+    :`<path d="M${x-19} ${b-40} Q${x-12} ${b-96} ${x-30} ${b-100} Q${x+6} ${b-96} ${x+19} ${b-40}Z" fill="#a8222f"/><circle cx="${x-31}" cy="${b-100}" r="8" fill="#fff"/><rect x="${x-20}" y="${b-34}" width="40" height="8" rx="3" fill="#c33240"/>`;
+  return `<g><ellipse cx="${x}" cy="${b}" rx="22" ry="5" fill="#0003"/><path d="M${x-20} ${b} Q${x-22} ${b-30} ${x} ${b-42} Q${x+22} ${b-30} ${x+20} ${b}Z" fill="#ece7df"/><path d="M${x-14} ${b-30} Q${x} ${b-2} ${x+14} ${b-30}Z" fill="#fff"/><circle cx="${x}" cy="${b-35}" r="6" fill="#f3b79a"/>${hat}<rect x="${x-14}" y="${b-3}" width="11" height="6" rx="3" fill="#2a1f17"/><rect x="${x+3}" y="${b-3}" width="11" height="6" rx="3" fill="#2a1f17"/></g>`}
+function scene(done,nu,player){
+  const h=d=>done.has(d),g=(d,s)=>`<g class="${d===nu?"neu":""}">${s}</g>`;
+  let o=`<svg viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Winterszene mit dem Haus der Wichtel">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a36"/><stop offset="1" stop-color="#2a4a82"/></linearGradient>
+<linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d6a8"/><stop offset="1" stop-color="#d6a96c"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>
+<style>.neu{animation:np 1.4s ease-out both;transform-box:fill-box;transform-origin:50% 100%}@keyframes np{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}.fl{animation:fa linear infinite}@keyframes fa{from{transform:translateY(-30px)}to{transform:translateY(470px)}}.sm{animation:sm 3s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes sm{0%{transform:translateY(0) scale(.6);opacity:.8}100%{transform:translateY(-60px) scale(1.6);opacity:0}}.tw{animation:tw 1.2s ease-in-out infinite alternate}@keyframes tw{to{opacity:.3}}@media(prefers-reduced-motion:reduce){.neu,.fl,.sm,.tw{animation:none}}</style></defs>
+<rect width="900" height="440" fill="url(#sky)"/>`;
+  [[40,30],[120,70],[210,25],[300,60],[640,30],[700,80],[760,20],[860,110],[30,120],[180,110],[610,95],[880,40]].forEach(([x,y],i)=>o+=`<circle cx="${x}" cy="${y}" r="${i%3?1.5:2.2}" fill="#fff" opacity=".8"/>`);
+  o+=`<circle cx="815" cy="62" r="26" fill="#f6efd2"/><circle cx="826" cy="55" r="24" fill="#16294d" opacity=".9"/>
+<path d="M0 330 Q200 290 450 318 T900 305 V440 H0Z" fill="#d9e4f3"/>`;
+  if(h(10))o+=g(10,`<rect x="546" y="62" width="34" height="66" fill="#8b8f9e"/><rect x="540" y="56" width="46" height="12" rx="4" fill="#fff"/><g fill="#e9eef6"><circle class="sm" cx="563" cy="44" r="9"/><circle class="sm" cx="570" cy="30" r="11" style="animation-delay:1s"/><circle class="sm" cx="558" cy="18" r="8" style="animation-delay:2s"/></g>`);
+  o+=`<polygon points="245,156 450,44 655,156" fill="#7d4f25"/><path d="M250 152 L450 48 L650 152" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="270" y="150" width="360" height="217" fill="url(#wd)"/>`;
+  for(let x=300;x<630;x+=30)o+=`<line x1="${x}" y1="150" x2="${x}" y2="367" stroke="#8a5a2b" stroke-opacity=".22" stroke-width="2"/>`;
+  o+=`<rect x="270" y="150" width="360" height="10" fill="#0002"/>
+<path d="M405 367 V265 A45 45 0 0 1 495 265 V367Z" fill="#f2d7a8" stroke="#b07b42" stroke-width="5"/>
+<path d="M427 230 V367 M450 220 V367 M473 230 V367" stroke="#b07b42" stroke-opacity=".5" stroke-width="2"/>
+<path d="M450 268 l-11 -11 a7 7 0 0 1 11 -9 a7 7 0 0 1 11 9z" fill="#ffd970" stroke="#7d4f25" stroke-width="2"/>
+<circle cx="482" cy="320" r="4.5" fill="#5a3618"/>`;
+  if(h(1))o+=g(1,[300,545].map(x=>`<circle cx="${x+27}" cy="238" r="46" fill="url(#glow)"/><path d="M${x} 272 V234 A27.5 27.5 0 0 1 ${x+55} 234 V272Z" fill="#ffd36b" stroke="#b07b42" stroke-width="5"/><path d="M${x+27.5} 207 V272 M${x} 240 H${x+55}" stroke="#b07b42" stroke-width="4"/>`).join(""));
+  if(h(8))o+=g(8,`<circle cx="450" cy="257" r="24" fill="none" stroke="#2f6b3a" stroke-width="10"/><circle cx="450" cy="257" r="24" fill="none" stroke="#4a8f55" stroke-width="4" stroke-dasharray="4 6"/><g fill="#c33240"><circle cx="432" cy="244" r="3.5"/><circle cx="470" cy="250" r="3.5"/><circle cx="440" cy="277" r="3.5"/><circle cx="465" cy="273" r="3.5"/><path d="M450 281 l-12 8 4 -12z M450 281 l12 8 -4 -12z"/></g>`);
+  if(h(5))o+=g(5,`<circle cx="384" cy="250" r="34" fill="url(#glow)"/><path d="M384 208 V232" stroke="#333" stroke-width="2"/><path d="M376 232 h16 l-3 -6 h-10z M374 234 h20 v26 h-20z" fill="#2c2c34"/><rect x="378" y="238" width="12" height="18" fill="#ffd970"/><path d="M372 262 h24 l-4 6 h-16z" fill="#2c2c34"/>`);
+  if(h(18))o+=g(18,`<path d="M276 160 Q330 182 384 162 Q450 186 516 162 Q570 182 624 160" fill="none" stroke="#c9a15f" stroke-width="2"/>${[300,345,420,480,555,600].map((x,i)=>i%2?`<g stroke="#fff" stroke-width="2.5"><path d="M${x} 166 v18 M${x-8} 175 h16 M${x-6} 169 l12 12 M${x+6} 169 l-12 12"/></g>`:`<polygon points="${x},164 ${x+4},173 ${x+10},174 ${x+5},179 ${x+7},186 ${x},182 ${x-7},186 ${x-5},179 ${x-10},174 ${x-4},173" fill="#f5c54f"/>`).join("")}`);
+  if(h(24))o+=g(24,[290,330,370,410,450,490,530,570,610].map((x,i)=>`<circle class="tw" style="animation-delay:${i*0.15}s" cx="${x}" cy="${154+Math.abs(450-x)*-0.04+8}" r="5" fill="${["#f5c54f","#7cc4ff","#fff"][i%3]}"/>`).join(""));
+  if(h(3))o+=g(3,`<g stroke="#9b6a35" stroke-width="6" stroke-linecap="round"><line x1="226" y1="368" x2="266" y2="180"/><line x1="252" y1="368" x2="292" y2="182"/>${[0,1,2,3,4,5,6].map(i=>{const t=0.08+i*0.135;return `<line x1="${226+40*t}" y1="${368-188*t}" x2="${252+40*t}" y2="${368-186*t}"/>`}).join("")}</g>`);
+  if(h(2))o+=g(2,[[120,262],[640,760]].map(([a,b])=>{let s=`<rect x="${a}" y="326" width="${b-a}" height="7" fill="#e2bf86"/><rect x="${a}" y="346" width="${b-a}" height="7" fill="#e2bf86"/>`;for(let x=a;x<b;x+=20)s+=`<path d="M${x+2} 366 V322 l6 -8 6 8 V366Z" fill="#efd2a0" stroke="#b07b42" stroke-width="2"/>`;return s}).join(""));
+  if(h(11)){let t=`<rect x="85" y="342" width="20" height="26" fill="#6b4423"/>`;[[170,250,55],[208,300,65],[252,350,73]].forEach(([y,yb,w])=>t+=`<polygon points="95,${y} ${95-w},${yb} ${95+w},${yb}" fill="#2d5a3d"/><path d="M${95-w} ${yb} Q${95-w/2} ${yb-8} 95 ${yb} T${95+w} ${yb}" stroke="#fff" stroke-width="5" fill="none"/>`);o+=g(11,t)}
+  if(h(12))o+=g(12,[[80,232,"#c33240"],[112,238,"#f5c54f"],[70,285,"#7cc4ff"],[118,290,"#c33240"],[95,262,"#fff"],[55,335,"#f5c54f"],[95,320,"#c33240"],[138,336,"#7cc4ff"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke="#0004"/>`).join(""));
+  if(h(24)&&h(11))o+=`<circle cx="95" cy="166" r="26" fill="url(#glow)"/><polygon points="95,146 101,160 116,161 104,170 108,185 95,177 82,185 86,170 74,161 89,160" fill="#f5c54f" stroke="#a97f1c" stroke-width="2"/>`;
+  if(h(19))o+=g(19,`<rect x="766" y="262" width="8" height="108" fill="#9b6a35"/><path d="M706 268 H818 l12 12 -12 12 H706Z" fill="#efd2a0" stroke="#a97a43" stroke-width="2"/><text x="764" y="285" font-size="12" font-weight="800" text-anchor="middle" fill="#5a3618" font-family="Nunito,sans-serif">Nordpol 3000 km</text><rect x="720" y="300" width="96" height="22" fill="#efd2a0" stroke="#a97a43" stroke-width="2"/><text x="768" y="316" font-size="12" font-weight="800" text-anchor="middle" fill="#5a3618" font-family="Nunito,sans-serif">Willkommen!</text>`);
+  if(h(4))o+=g(4,`<rect x="856" y="300" width="7" height="70" fill="#9b6a35"/><rect x="836" y="272" width="48" height="34" rx="5" fill="#efd2a0" stroke="#a97a43" stroke-width="2"/><rect x="848" y="280" width="24" height="4" fill="#5a3618"/><text x="860" y="300" font-size="10" font-weight="800" text-anchor="middle" fill="#5a3618" font-family="Nunito,sans-serif">POST</text><path d="M884 280 h8 v-12 h-8" fill="#c33240"/>`);
+  if(h(21))o+=g(21,[393,507].map(x=>`<path d="M${x} 367 V312 a8 8 0 0 0 -16 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M${x} 367 V312 a8 8 0 0 0 -16 0" fill="none" stroke="#c33240" stroke-width="7" stroke-dasharray="5 6"/>`).join(""));
+  if(h(13))o+=g(13,`<line x1="610" y1="292" x2="616" y2="352" stroke="#7d4f25" stroke-width="4"/><path d="M608 350 h16 l6 18 h-28z" fill="#d9b25c"/>`);
+  o+=`<path d="M0 362 Q250 350 450 367 T900 360 V440 H0Z" fill="#f7f9fc"/>`;
+  if(h(23))o+=g(23,`<rect x="30" y="352" width="36" height="28" fill="#c33240"/><rect x="45" y="352" width="6" height="28" fill="#f5c54f"/><rect x="118" y="346" width="42" height="34" fill="#3d7cc9"/><rect x="136" y="346" width="6" height="34" fill="#fff"/><rect x="72" y="360" width="30" height="22" fill="#f5c54f"/><rect x="84" y="360" width="6" height="22" fill="#c33240"/>`);
+  if(h(17))o+=g(17,`<g fill="#d9a866" stroke="#7d4f25" stroke-width="2"><rect x="192" y="372" width="7" height="34"/><rect x="236" y="372" width="7" height="34"/><ellipse cx="218" cy="370" rx="32" ry="15"/><path d="M240 362 l12 -30 h14 l-2 14 -14 22z"/><path d="M256 334 l-6 -18 m6 18 l4 -20 m-10 2 l-8 -6 m12 4 l8 -8" fill="none" stroke="#7d4f25" stroke-width="3"/></g><circle cx="262" cy="340" r="2" fill="#2a1f17"/>`);
+  if(h(16))o+=g(16,`<path d="M690 414 H800 Q815 414 815 400" stroke="#7d4f25" stroke-width="5" fill="none"/><rect x="700" y="388" width="100" height="10" rx="3" fill="#e2bf86" stroke="#a97a43"/><path d="M712 398 v16 M788 398 v16" stroke="#7d4f25" stroke-width="4"/>`);
+  if(h(7)&&!h(18))o+=g(7,`<g fill="none" stroke-linecap="round"><path d="M262 160 Q300 230 340 175 Q380 240 420 190 Q460 250 500 195 Q540 240 580 178 Q610 220 640 160" stroke="#c9ced8" stroke-width="10"/><path d="M262 160 Q300 230 340 175 Q380 240 420 190 Q460 250 500 195 Q540 240 580 178 Q610 220 640 160" stroke="#fff" stroke-width="7"/><path d="M450 52 Q420 140 470 200 Q520 260 560 330" stroke="#fff" stroke-width="6"/><path d="M160 250 Q190 300 150 340" stroke="#fff" stroke-width="6"/></g><rect x="300" y="380" width="22" height="18" rx="4" fill="#fff" stroke="#c9ced8"/><ellipse cx="311" cy="380" rx="11" ry="4" fill="#e9ecf2"/>`);
+  if(h(6))o+=g(6,`<path d="M424 372 v-22 h12 v16 h8 v6z M456 372 v-22 h12 v16 h8 v6z" fill="#23232b"/><circle cx="430" cy="347" r="5" fill="#c33240"/><circle cx="462" cy="347" r="5" fill="#a0612f"/>`);
+  if(h(9)&&!h(13))o+=g(9,`<g fill="#fff"><ellipse cx="440" cy="382" rx="44" ry="8"/><ellipse cx="510" cy="390" rx="26" ry="6"/>${[0,1,2,3,4].map(i=>`<ellipse cx="${540+i*22}" cy="${398-(i%2)*6}" rx="5" ry="3" fill="#e7ecf4" stroke="#cdd5e2"/>`).join("")}</g><g transform="rotate(25 512 350)"><rect x="500" y="336" width="24" height="28" fill="#f3efe6" stroke="#c9c0ac"/><text x="512" y="354" font-size="8" font-weight="800" text-anchor="middle" fill="#5a3618" font-family="Nunito,sans-serif">MEHL</text></g>`);
+  if(h(14))o+=g(14,`<g fill="#e2bf86" stroke="#a97a43" stroke-width="2"><rect x="596" y="376" width="88" height="8"/><rect x="604" y="384" width="6" height="30"/><rect x="670" y="384" width="6" height="30"/><rect x="574" y="356" width="5" height="58"/><rect x="574" y="390" width="20" height="5"/><rect x="590" y="395" width="4" height="19"/><rect x="704" y="356" width="5" height="58"/><rect x="688" y="390" width="20" height="5"/><rect x="688" y="395" width="4" height="19"/></g>`);
+  if(h(15)&&h(14))o+=g(15,`<ellipse cx="626" cy="374" rx="20" ry="5" fill="#fff"/><circle cx="618" cy="369" r="6" fill="#d9a15a"/><circle cx="632" cy="369" r="6" fill="#c98f47"/><circle cx="625" cy="364" r="6" fill="#e0b06a"/><rect x="640" y="368" width="30" height="7" rx="3" fill="#e7c48c" stroke="#a97a43"/>`);
+  if(h(15)&&!h(14))o+=g(15,`<circle cx="620" cy="390" r="7" fill="#d9a15a"/><circle cx="636" cy="394" r="7" fill="#c98f47"/>`);
+  if(h(22))o+=g(22,h(14)?`<rect x="660" y="350" width="14" height="26" rx="4" fill="#fff" stroke="#c9ced8"/><rect x="663" y="345" width="8" height="6" fill="#3d7cc9"/>`:`<rect x="660" y="378" width="14" height="26" rx="4" fill="#fff" stroke="#c9ced8"/>`);
+  if(h(20))o+=g(20,`<rect x="282" y="396" width="80" height="12" fill="#f5c54f"/><path d="M290 396 l10 12 M310 396 l10 12 M330 396 l10 12 M350 396 l10 12" stroke="#23232b" stroke-width="6"/><rect x="286" y="408" width="5" height="14" fill="#555"/><rect x="354" y="408" width="5" height="14" fill="#555"/><path d="M262 424 l8 -28 8 28z M370 424 l8 -28 8 28z" fill="#e8602c"/><path d="M265 414 h10 M373 414 h10" stroke="#fff" stroke-width="4"/><rect x="292" y="372" width="62" height="20" rx="3" fill="#fff" stroke="#999"/><text x="323" y="386" font-size="10" font-weight="800" text-anchor="middle" fill="#2a1f17" font-family="Nunito,sans-serif">Psst! Zzz…</text>`);
+  o+=gnome(350,372,true)+gnome(548,372,false);
+  for(let i=0;i<22;i++)o+=`<circle class="fl" cx="${(i*41+13)%900}" cy="0" r="${1.5+(i%3)}" fill="#fff" opacity=".85" style="animation-duration:${6+(i%5)*1.7}s;animation-delay:-${(i*0.9)%8}s"/>`;
+  return o+`</svg>`}
+
+/* ---------- Hauptansicht ---------- */
+function render(){
+  const p=P(),od=openDay(),done=new Set(p?Object.keys(p.d).map(Number):[]);
+  $("stage").innerHTML=scene(done,0,S.cur);
+  $("bPlayer").textContent=S.cur?`${S.cur} ⇄`:"Wer spielt?";
+  if(p&&p.n.length){$("who").innerHTML=`Hier wohnen <b>${esc(p.n[0])}</b> und <b>${esc(p.n[1])}</b>. <button class="lnk" id="ren">Namen ändern</button>`;$("ren").onclick=()=>names(true)}
+  else $("who").textContent="Die Wichtel warten auf dich!";
+  const st=p?Object.values(p.d).reduce((a,x)=>a+x.st,0):0;
+  $("prog").textContent=p?`${done.size} von 24 Türchen · ⭐ ${st}`:"";
+  $("grid").innerHTML=ORDER.map(d=>{const dn=done.has(d),lk=d>od,td=d===od&&!dn;
+    return `<button class="door ${dn?"done":lk?"lock":td?"today":""}" data-d="${d}" aria-label="Türchen ${d}${dn?", geschafft":lk?", noch zu":""}"><span class="num">${dn?"⭐":d}</span>${dn?`<span class="tag">${d} · ${"⭐".repeat(p.d[d].st)}</span>`:lk?`<span class="tag">🔒</span>`:td?`<span class="tag">Heute!</span>`:""}<span class="knob"></span></button>`}).join("");
+  $("bMusic").setAttribute("aria-pressed",S.music);$("bSfx").setAttribute("aria-pressed",S.sfx);
+}
+
+/* ---------- Fenster ---------- */
+function show(html,closable){$("pn").innerHTML=(closable?`<button class="x" id="cx" aria-label="Schließen">✕</button>`:"")+html;$("ov").classList.add("on");$("ov").scrollTop=0;if(closable)$("cx").onclick=close}
+function close(){$("ov").classList.remove("on");try{speechSynthesis.cancel()}catch(e){}render()}
+const fill=s=>{const p=P();return s.replace(/\{A\}/g,esc(p.n[0])).replace(/\{B\}/g,esc(p.n[1])).replace(/\{P\}/g,esc(S.cur))};
+
+const INTRO="Psst … Hallo Frieda! Hallo Ylvi! Die Weihnachtswichtel wurden gerufen. Und hier sind wir! Ja, ja, wir wissen: Wir sind spät bei euch dran. Unser Schlitten ist im Schnee stecken geblieben, und dann haben wir uns auch noch verlaufen. Aber jetzt ziehen wir hinter diese kleine Holztür. Jeden Tag gibt es ein Türchen mit einem Rätsel. Wenn ihr es löst, bauen wir unser Haus weiter aus. Oder wir machen Quatsch. Hihi! Die Türchen, die wir verpasst haben, könnt ihr nachholen.";
+function intro(){show(`<h2>Die Wichtel sind da!</h2><p class="big">${INTRO}</p><div class="row"><button class="btn soft" id="rd">🔊 Vorlesen</button><button class="btn" id="go">Los geht's!</button></div>`);
+  $("rd").onclick=()=>{startAudio();speak(INTRO)};$("go").onclick=()=>{startAudio();S.intro=true;save();who()}}
+function who(){show(`<h2>Wer spielt heute?</h2><p class="big">Tippe auf deinen Namen.</p><div class="ppl"><button data-p="Frieda">Frieda<small>🏑 Hockey-Profi</small></button><button data-p="Ylvi">Ylvi<small>🎤 Sängerin</small></button></div>`,!!S.cur);
+  document.querySelectorAll(".ppl button").forEach(b=>b.onclick=()=>{startAudio();sfx.tap();S.cur=b.dataset.p;save();if(!P().n.length)names();else{close();speak("Hallo "+S.cur+"!")}})}
+function names(re){const p=P(),r=()=>NAMES[Math.floor(Math.random()*NAMES.length)];
+  show(`<h2>${re?"Neue Namen?":"Wie heißen wir?"}</h2><p class="big">Hallo ${esc(S.cur)}! Wir zwei Wichtel haben noch keine Namen. Wie sollen wir heißen?</p>
+<label class="fld"><span>Wichtel mit der Streifenmütze</span><div><input id="n1" maxlength="14" value="${esc(p.n[0]||"")}" placeholder="z. B. Krümel"><button class="dice" id="d1" aria-label="Namen würfeln">🎲</button></div></label>
+<label class="fld"><span>Wichtel mit der Bommelmütze</span><div><input id="n2" maxlength="14" value="${esc(p.n[1]||"")}" placeholder="z. B. Funkel"><button class="dice" id="d2" aria-label="Namen würfeln">🎲</button></div></label>
+<div class="mini">${scene(new Set(),0)}</div><div class="row"><button class="btn soft" id="rd">🔊 Vorlesen</button><button class="btn" id="ok">So heißen wir!</button></div>`,re);
+  $("d1").onclick=e=>{e.preventDefault();$("n1").value=r();sfx.tap()};$("d2").onclick=e=>{e.preventDefault();$("n2").value=r();sfx.tap()};
+  $("rd").onclick=()=>speak("Hallo "+S.cur+"! Wir zwei Wichtel haben noch keine Namen. Wie sollen wir heißen? Schreib die Namen auf oder drück auf den Würfel.");
+  $("ok").onclick=()=>{const a=$("n1").value.trim()||"Krümel",b=$("n2").value.trim()||"Funkel";p.n=[a,b];save();sfx.good();close();speak("Juhu! Wir heißen "+a+" und "+b+"!")}}
+
+function door(d){
+  if(!S.cur)return who();
+  const od=openDay();
+  if(d>od){sfx.bad();return show(`<h2>Psst … noch zu!</h2><p class="big">🔒 Türchen ${d} geht erst am ${d}. Dezember auf. Die Wichtel schlafen noch. Zzz …</p><div class="row"><button class="btn" id="bk">Okay!</button></div>`,true),$("bk").onclick=close}
+  const t=T[d-1],dn=P().d[d];
+  show(`<div class="meta"><span class="chip">Türchen ${d}</span><span class="chip">${t.s}</span></div><h2>Wie schwer soll es sein?</h2>${dn?`<p>Das hast du schon geschafft! Du kannst es nochmal spielen.</p>`:""}<div class="lv"><button id="lL">⭐ leicht<small>Vorschule und Klasse 1</small></button><button id="lS">⭐⭐ schwer<small>Klasse 2 und 3</small></button></div><div class="row"><button class="btn soft" id="rd">🔊 Vorlesen</button></div>`,true);
+  $("lL").onclick=()=>task(d,"L");$("lS").onclick=()=>task(d,"S");
+  $("rd").onclick=()=>speak("Wie schwer soll es sein? Leicht oder schwer?")}
+
+function task(d,lv){
+  const t=T[d-1][lv];let hn=0,fin=false;
+  const say=()=>speak((t.say||t.q)+(t.t==="c"?" "+t.o.map(x=>x.split("|").pop()).join(", "):""));
+  let body="";
+  if(t.t==="c")body=`<div class="opts">${t.o.map((x,i)=>{const [e,l]=x.includes("|")?x.split("|"):["",x];return `<button class="opt" data-i="${i}">${e?`<span class="e">${e}</span>`:""}<span>${esc(l)}</span></button>`}).join("")}</div>`;
+  if(t.t==="n")body=`<div class="disp" id="dp" aria-live="polite">?</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join("")}<button data-k="del" aria-label="Löschen">⌫</button><button data-k="0">0</button><button data-k="ok" aria-label="Prüfen" style="background:#fff1c2">✓</button></div>`;
+  if(t.t==="o")body=`<div class="slots" id="sl" aria-live="polite"></div><div class="pool" id="po"></div><div class="row" style="justify-content:center"><button class="btn soft" id="rs">↺ Nochmal</button></div>`;
+  let q=esc(t.q);
+  if(t.snd&&t.snd.k==="tones")q+=`<br><span class="tn" id="tn0">Ton 1</span> <span class="tn" id="tn1">Ton 2</span> <span class="tn" id="tn2">Ton 3</span>`;
+  show(`<div class="meta"><span class="chip">Türchen ${d}</span><span class="chip">${t.s||T[d-1].s}</span><span class="chip">${lv==="L"?"⭐ leicht":"⭐⭐ schwer"}</span></div>
+<p class="big" style="font-size:clamp(20px,3.4vw,24px)">${q}</p>${t.show?`<div class="show" aria-hidden="true">${t.show}</div>`:""}
+<div class="row">${t.snd?`<button class="btn gold" id="pl">▶ Anhören</button>`:""}<button class="btn soft" id="rd">🔊 Vorlesen</button></div>
+${body}<div class="fb" id="fb" aria-live="polite"></div><div id="hs"></div>
+<div class="row"><button class="btn soft" id="hb">💡 Tipp 1</button></div>`,true);
+  $("rd").onclick=say;if(t.snd)$("pl").onclick=()=>playSnd(t.snd);
+  const fb=$("fb"),wrong=()=>{sfx.bad();fb.textContent="Hmm, das stimmt noch nicht. Probier's nochmal!"},right=()=>{if(fin)return;fin=true;sfx.good();fb.textContent="Richtig! 🎉";setTimeout(()=>win(d,lv,Math.max(1,3-hn),false),1100)};
+  if(t.t==="c")document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(fin||b.classList.contains("no"))return;if(+b.dataset.i===t.r){b.classList.add("ok");right()}else{b.classList.add("no");wrong()}});
+  if(t.t==="n"){let v="";const dp=$("dp"),up=()=>dp.innerHTML=(v||"?")+(t.u?`<small>${t.u}</small>`:"");up();
+    document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{if(fin)return;const k=b.dataset.k;sfx.tap();if(k==="del")v=v.slice(0,-1);else if(k==="ok"){if(!v)return;if(+v===t.r)right();else{wrong();dp.style.animation="shk .4s";setTimeout(()=>dp.style.animation="",400)}}else if(v.length<3)v+=k;up()})}
+  if(t.t==="o"){const n=t.it.length;let mix=t.it.map((x,i)=>i);for(let i=n-1;i>0;i--){const j=(i*7+d)%(i+1);[mix[i],mix[j]]=[mix[j],mix[i]]}if(mix.every((x,i)=>x===i))mix.reverse();let pick=[];
+    const draw=()=>{$("sl").innerHTML=pick.length?pick.map(i=>`<span class="tile in">${esc(t.it[i])}</span>`).join(""):`<span style="opacity:.6">Tippe unten auf die ${t.j===" "?"Wörter":"Buchstaben"}</span>`;
+      $("po").innerHTML=mix.filter(i=>!pick.includes(i)).map(i=>`<button class="tile" data-i="${i}">${esc(t.it[i])}</button>`).join("");
+      document.querySelectorAll("#po .tile").forEach(b=>b.onclick=()=>{if(fin)return;sfx.tap();pick.push(+b.dataset.i);draw();if(pick.length===n){const w=pick.map(i=>t.it[i]).join(t.j);if(w===t.it.join(t.j))right();else{wrong();setTimeout(()=>{pick=[];draw()},900)}}})};
+    draw();$("rs").onclick=()=>{pick=[];draw()}}
+  $("hb").onclick=()=>{if(fin)return;if(hn<2){$("hs").insertAdjacentHTML("beforeend",`<div class="hint"><b>Tipp ${hn+1}:</b> ${esc(t.h[hn])}</div>`);speak("Tipp: "+t.h[hn]);hn++;$("hb").textContent=hn<2?"💡 Tipp 2":"🔑 Lösung zeigen"}
+    else{fin=true;$("hs").insertAdjacentHTML("beforeend",`<div class="hint sol"><b>Lösung:</b> ${esc(t.sol)}</div>`);speak("Die Lösung: "+t.sol);if(t.t==="c")document.querySelector(`.opt[data-i="${t.r}"]`).classList.add("ok");$("hb").textContent="Weiter zu den Wichteln ➜";$("hb").className="btn";$("hb").onclick=()=>win(d,lv,1,true)}}}
+
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<26;i++){const s=document.createElement("span");s.className="conf";s.textContent=["⭐","❄️","✨"][i%3];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*0.8+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3200)}}
+function win(d,lv,st,sol){
+  const p=P(),first=!p.d[d];if(first||p.d[d].st<st)p.d[d]={lv,st};save();confetti();
+  const msg=sol?"Gut gemacht! Jetzt weißt du es.":["","Geschafft!","Super gemacht!","Wow, ganz ohne Tipp!"][st];
+  show(`<h2>${msg}</h2><div class="stars" aria-label="${st} Sterne">${"⭐".repeat(st)}</div><p class="big">Das hast du toll gemacht, ${esc(S.cur)}! Was machen ${esc(p.n[0])} und ${esc(p.n[1])} wohl jetzt?</p><div class="row"><button class="btn" id="nx">Zu den Wichteln ➜</button></div>`);
+  speak(msg+" Was machen "+p.n[0]+" und "+p.n[1]+" wohl jetzt?");
+  $("nx").onclick=()=>act(d)}
+function act(d){
+  const p=P(),txt=fill(T[d-1].a),done=new Set(Object.keys(p.d).map(Number));
+  show(`<h2>Schau mal!</h2><div class="mini">${scene(done,d,S.cur)}</div><p class="big">${txt}</p><div class="row"><button class="btn soft" id="rd">🔊 Vorlesen</button><button class="btn" id="bk">Zurück zum Kalender</button></div>`);
+  if(S.sfx)[0,0.3,0.6].forEach(t=>bell(t,0.15));
+  const plain=txt.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  speak(plain);$("rd").onclick=()=>speak(plain);$("bk").onclick=close}
+
+/* ---------- Start ---------- */
+$("grid").onclick=e=>{const b=e.target.closest(".door");if(b){startAudio();sfx.tap();door(+b.dataset.d)}};
+$("bPlayer").onclick=()=>{startAudio();who()};
+$("bMusic").onclick=()=>{startAudio();S.music=!S.music;save();if(S.music)music();else clearTimeout(mTimer);render()};
+$("bSfx").onclick=()=>{S.sfx=!S.sfx;save();render();sfx.tap()};
+$("ov").onclick=e=>{if(e.target.id==="ov"&&$("cx"))close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on")&&$("cx"))close()});
+try{speechSynthesis.getVoices()}catch(e){}
+render();
+if(!S.intro)intro();else if(!S.cur)who();else if(!P().n.length)names();
+}
+</script>
+</body>
+</html>
