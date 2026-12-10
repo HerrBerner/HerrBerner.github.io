@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regel-Challenge Badminton – Sport 10.3</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (Spiel für Klasse 10), ruhig und klar
+   IDEA eine Sporthalle: blaues Badmintonfeld auf Holzboden, Anzeigetafel, Schiedsrichter-Ausweis am Ende
+   PICTURE das Spielfeld selbst (von oben bzw. von der Seite), groß, zum Antippen
+   COLOUR Hallen-Navy, Feld-Blau, Holz, Gelb für das gültige Feld, Orange für den Federball/Falsch, Hellblau für Richtig
+   TYPE Atkinson Hyperlegible (gut lesbar) für alles
+   LAYOUT Laptop: Feld links, Frage rechts; Handy: Titel, Feld, Frage untereinander */
+:root{color-scheme:dark;--bg:#0f1d33;--panel:#182b4a;--panel2:#20365c;--ink:#f4f1e8;--muted:#c2cbe0;--mat:#2f66b3;--wood:#b98b55;--yel:#ffd23f;--ok:#5fb0ff;--bad:#f29a38;--line:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:18px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);font-size:15px;margin:4px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:4px}
+.seg button{all:unset;cursor:pointer;padding:9px 14px;border-radius:9px;font-weight:700;min-height:26px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#0f1d33}
+.seg button:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.total{font-weight:700;background:var(--panel);border-radius:12px;padding:10px 14px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{all:unset;cursor:pointer;background:var(--panel);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}
+.tab b{font-size:16px}
+.tab span{font-size:14px;color:var(--muted)}
+.tab[aria-selected=true]{border-color:var(--yel);background:var(--panel2)}
+.game{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.stage{background:#0b1628;border-radius:16px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:min(68vh,620px)}
+.stage svg.wide{height:auto;aspect-ratio:16/10;max-height:520px}
+.panel{background:var(--panel);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:15px}
+.dots{display:flex;gap:5px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#3a5079;display:block}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad);border-radius:2px}
+.q{font-size:20px;font-weight:700;line-height:1.3;margin:0}
+.mode{display:inline-block;background:var(--ink);color:#0f1d33;border-radius:8px;padding:4px 10px;font-weight:700;font-size:16px}
+.answers{display:grid;gap:10px}
+.btn{all:unset;cursor:pointer;background:var(--panel2);border:2px solid #3a5684;border-radius:12px;padding:12px 14px;min-height:22px;font-weight:700;text-align:left}
+.btn:hover{border-color:var(--ink)}
+.btn[disabled]{cursor:default;opacity:.55}
+.btn.right{border-color:var(--ok);opacity:1}
+.btn.wrong{border-color:var(--bad);opacity:1}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fb{border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.4}
+.fb.ok{background:#17395f;border-left:6px solid var(--ok)}
+.fb.no{background:#4a2f17;border-left:6px solid var(--bad)}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.next{all:unset;cursor:pointer;align-self:flex-start;background:var(--yel);color:#1a1a1a;font-weight:700;border-radius:12px;padding:12px 18px}
+.next:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{color:var(--muted);font-size:15px;margin:0}
+details{background:#13233f;border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700}
+details ul{margin:8px 0 2px;padding-left:20px}
+details li{margin:3px 0;font-size:15px}
+.pro{color:var(--muted)}
+.end{text-align:left}
+.stars{font-size:34px;letter-spacing:4px;color:var(--yel)}
+.ausweis{background:var(--ink);color:#0f1d33;border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.ausweis h3{margin:0;font-size:20px}
+.back{display:inline-block;color:#ffd23f;font-weight:700;margin-bottom:10px;text-decoration:none}
+.back:hover{text-decoration:underline}
+.foot{color:var(--muted);font-size:13px;margin-top:14px}
+.tap{cursor:pointer}
+.tap:hover .tz,.tap:focus .tz{fill:rgba(255,210,63,.28)}
+.tap:focus{outline:none}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stage svg{height:min(58vh,520px)}.q{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <a class="back" href="../#sport">Zurück zur Lehrerseite</a>
+  <header>
+    <div>
+      <h1>Regel-Challenge Badminton</h1>
+      <p class="sub">Sport 10.3 · passt zur Regelkarte aus Stunde 10 · Spielabnahme am 17.12.</p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Niveau">
+        <button id="n1" aria-pressed="true">★ Basis</button>
+        <button id="n2" aria-pressed="false">★★ Profi</button>
+      </div>
+      <div class="total" id="total">⭐ 0 / 12</div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main class="game">
+    <div class="stage" id="stage"></div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </main>
+  <p class="foot">Regeln nach der Regelkarte Badminton (Stunde 10) und den Badminton-Regeln des Weltverbands BWF. Bei uns zählen wir bis 21. Fortschritt wird nur auf diesem Gerät gemerkt.</p>
+</div>
+
+<script>
+{
+const LEVELS=[
+ {id:1,name:'① Punkte zählen',kurz:'Spielstand und Satzende'},
+ {id:2,name:'② Drin oder aus?',kurz:'Wo muss der Ball landen?'},
+ {id:3,name:'③ Der Aufschlag',kurz:'Von wo? Wohin?'},
+ {id:4,name:'④ Fehler?',kurz:'Fehler = Punkt für den Gegner'}];
+const RUNDEN=6;
+const KARTE={
+ 1:{b:['Jeder Ballwechsel bringt einen Punkt. Wer einen Fehler macht, gibt dem Gegner einen Punkt.','Wer zuerst 21 Punkte hat, gewinnt den Satz. Du brauchst 2 Punkte Vorsprung (z. B. 21:19).','Wer 2 Sätze gewinnt, gewinnt das Spiel. Wer den Ballwechsel gewinnt, hat den nächsten Aufschlag.'],
+    p:['Bei 20:20 spielt ihr weiter, bis eine Seite 2 Punkte vorne ist. Bei 29:29 gewinnt der nächste Punkt (30:29).','Seitenwechsel nach jedem Satz. Im 3. Satz zusätzlich, wenn eine Seite 11 Punkte hat.','Neu bei den Profis ab 04.01.2027: Satz bis 15 Punkte (höchstens 21). Bei uns zählen wir bis 21.']},
+ 2:{b:['Der Ball muss im schraffierten Feld landen.','Linie = drin! Die Linie gehört zum Feld.','Einzel: schmales Feld, die äußeren Seitenlinien zählen nicht.','Doppel: breites Feld, die äußeren Seitenlinien zählen.'],
+    p:['Beim Doppel-Aufschlag zählt die hinterste Linie nicht. Das Feld endet an der Linie davor.']},
+ 3:{b:['Zähle deine eigenen Punkte: gerade → von rechts, ungerade → von links.','Schlag diagonal in das Feld schräg gegenüber.','Schlag von unten nach oben. Triff den Ball unter Hüfthöhe. Nicht hochwerfen: Lass den Ball aus der Hand fallen.'],
+    p:['Genau: Der ganze Ball muss beim Treffen unter 1,15 m sein.','Doppel: Punkt gewonnen → der Aufschläger wechselt die Seite (rechts ↔ links) und schlägt wieder auf. Punkt verloren → alle bleiben stehen, der Gegner schlägt auf.']},
+ 4:{b:['Der Ball landet im Aus oder fliegt ins Netz oder unter dem Netz durch.','Der Ball berührt Decke, Wand oder deinen Körper.','Der Aufschlag ist falsch (nicht diagonal, zu hoch, falsches Feld).','Du schlägst den Ball zweimal. Im Doppel: nur ein Schlag pro Seite.','Du berührst das Netz mit Schläger oder Körper.','Du greifst über das Netz und schlägst den Ball auf der Seite des Gegners.'],
+    p:['Erlaubt: Nach dem Schlag darf der Schläger über das Netz ausschwingen (Ball auf deiner Seite getroffen).','Fair Play: Unsicher, ob der Ball drin war? Ballwechsel wiederholen.']}};
+
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(){try{return JSON.parse(localStorage.getItem('bm-regel')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('bm-regel',JSON.stringify(v))}catch(e){}}};
+
+let S={niv:1,level:2,best:{1:{1:0,2:0,3:0,4:0},2:{1:0,2:0,3:0,4:0}}};
+let R=null; // laufende Runde
+let anim=0;
+
+/* ---------- Spielfeld von oben (Meter) ---------- */
+const W=6.1,L=13.4,NET=6.7,SS=1.98,DL=.76,SI=.46;
+function courtG(){
+ const ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width=".06"/>`;
+ return `<g id="courtG"><rect x="-1.2" y="-1" width="13" height="16" fill="var(--wood)"/>
+ ${[...Array(16)].map((_,i)=>`<line x1="-1.2" y1="${i-1+.5}" x2="11.8" y2="${i-1+.5}" stroke="#a87a47" stroke-width=".03"/>`).join('')}
+ <rect x="-.35" y="-.35" width="${W+.7}" height="${L+.7}" fill="var(--mat)" rx=".05"/>
+ <rect x="0" y="0" width="${W}" height="${L}" fill="none" stroke="#fff" stroke-width=".06"/>
+ ${ln(SI,0,SI,L)}${ln(W-SI,0,W-SI,L)}
+ ${ln(0,NET-SS,W,NET-SS)}${ln(0,NET+SS,W,NET+SS)}
+ ${ln(0,DL,W,DL)}${ln(0,L-DL,W,L-DL)}
+ ${ln(W/2,0,W/2,NET-SS)}${ln(W/2,NET+SS,W/2,L)}
+ <line x1="-.25" y1="${NET}" x2="${W+.25}" y2="${NET}" stroke="#0b1628" stroke-width=".12"/>
+ <circle cx="-.25" cy="${NET}" r=".11" fill="#0b1628"/><circle cx="${W+.25}" cy="${NET}" r=".11" fill="#0b1628"/>
+ <text x="-.62" y="3.35" transform="rotate(-90 -.62 3.35)" text-anchor="middle" font-size=".38" fill="#2a1d0e" font-weight="700">GEGNER</text>
+ <text x="-.62" y="10.05" transform="rotate(-90 -.62 10.05)" text-anchor="middle" font-size=".38" fill="#2a1d0e" font-weight="700">DU</text>
+ <text x="${W+.45}" y="${NET+.13}" font-size=".34" fill="#2a1d0e" font-weight="700">Netz</text></g>`;
+}
+const DEFS=`<defs><pattern id="hatch" width=".32" height=".32" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".32" height=".32" fill="rgba(255,210,63,.22)"/><line x1="0" y1="0" x2="0" y2=".32" stroke="#ffd23f" stroke-width=".1"/></pattern>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth=".5" markerHeight=".5" refX=".25" refY=".25" orient="auto"><path d="M0,0 L.5,.25 L0,.5z" fill="#f29a38"/></marker></defs>`;
+function shuttleTop(x,y,ang,s=1){
+ return `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})"><path d="M-.06,-.12 L-.42,-.2 L-.42,.2 L-.06,.12z" fill="#fff" stroke="#22324f" stroke-width=".03"/><circle r=".13" fill="#f29a38" stroke="#5a3300" stroke-width=".035"/></g>`;
+}
+const ZONES={EB:{x0:SI,x1:W-SI,y0:0,y1:NET},DB:{x0:0,x1:W,y0:0,y1:NET},ES:{x0:SI,x1:W/2,y0:0,y1:NET-SS},DS:{x0:0,x1:W/2,y0:DL,y1:NET-SS}};
+const MODE_TXT={EB:'Einzel · Ballwechsel',DB:'Doppel · Ballwechsel',ES:'Einzel · Aufschlag',DS:'Doppel · Aufschlag'};
+const MODE_FORM={EB:'schmal + lang',DB:'breit + lang',ES:'schmal + lang',DS:'breit + kurz'};
+const inZone=(z,x,y)=>x>=z.x0-1e-9&&x<=z.x1+1e-9&&y>=z.y0-1e-9&&y<=z.y1+1e-9;
+
+function genLanding(){
+ const modes=S.niv===1?['EB','DB','ES']:['EB','DB','ES','DS'];
+ const m=pick(modes),z=ZONES[m],serve=m[1]==='S';
+ const d=S.niv===1?rnd(.38,.55):rnd(.13,.24);
+ const kinds=['innen','linie','linie','aus','aus','trick','trick'];
+ let k=pick(kinds),x,y,why;
+ const edges=serve?['links','rechts','hinten','vorne']:['links','rechts','hinten'];
+ if(k==='innen'){x=rnd(z.x0+.45,z.x1-.45);y=rnd(z.y0+.45,z.y1-.6);why='Mitten im schraffierten Feld → drin.'}
+ else if(k==='linie'||k==='aus'){
+  const e=pick(edges),o=k==='aus'?d:0;
+  const ax=rnd(z.x0+.35,z.x1-.35),ay=rnd(z.y0+.35,z.y1-.5);
+  if(e==='links'){x=z.x0-o;y=ay}else if(e==='rechts'){x=z.x1+o;y=ay}else if(e==='hinten'){x=ax;y=z.y0-o}else{x=ax;y=z.y1+o}
+  if(k==='linie')why='Linie = drin! Die Linie gehört zum Feld.';
+  else why=e==='vorne'?'Zu kurz: Der Aufschlag landet vor der vorderen Aufschlaglinie. Das gehört nicht zum Aufschlagfeld → aus.':
+   (serve&&e==='rechts')?'Nicht diagonal! Der Aufschlag muss in das Feld schräg gegenüber → aus.':
+   `Der Ball landet ${e==='hinten'?'hinter':'neben'} dem schraffierten Feld → aus.`;
+ } else {
+  const alleyL=rnd(.08,.38);
+  if(m==='EB'){x=pick([alleyL,W-alleyL]);y=rnd(.6,NET-.8);why='Einzel: schmales Feld. Die äußeren Seitenlinien zählen nicht → aus.'}
+  else if(m==='DB'){x=pick([alleyL,W-alleyL]);y=rnd(.6,NET-.8);why='Doppel: breites Feld. Die äußeren Seitenlinien zählen → drin.'}
+  else if(m==='ES'){ if(Math.random()<.5){x=rnd(.8,2.6);y=rnd(.15,DL-.15);why='Einzel-Aufschlag: Das Feld ist schmal und lang – bis zur hintersten Linie → drin.'}
+   else{x=alleyL;y=rnd(1.2,4);why='Einzel: Die äußere Seitenlinie zählt nicht → aus.'} }
+  else { if(Math.random()<.6){x=rnd(.6,2.6);y=rnd(.16,DL-.16);why='Doppel-Aufschlag: Die hinterste Linie zählt nicht. Das Feld endet an der Linie davor → aus.'}
+   else{x=alleyL;y=rnd(1.2,4);why='Doppel: Die äußere Seitenlinie zählt auch beim Aufschlag → drin.'} }
+ }
+ const from=serve?{x:4.3,y:10.3}:{x:rnd(1.6,4.5),y:rnd(9.8,11.4)};
+ return {typ:2,m,x,y,from,inn:inZone(z,x,y),why,serve};
+}
+
+function svgCourt(extra,wide){
+ const vb=wide?'-1 -0.8 11.6 15':'-1 -0.8 8.1 15';
+ return `<svg style="background:var(--wood)" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Badmintonfeld von oben">${DEFS}${courtG()}${extra}</svg>`;
+}
+function drawLanding(){
+ const r=R.cur,z=ZONES[r.m];
+ const ang=Math.atan2(r.y-r.from.y,r.x-r.from.x)*180/Math.PI;
+ let ex='';
+ if(R.answered) ex+=`<rect x="${z.x0}" y="${z.y0}" width="${z.x1-z.x0}" height="${z.y1-z.y0}" fill="url(#hatch)" stroke="#ffd23f" stroke-width=".07"/>`;
+ ex+=`<line x1="${r.from.x}" y1="${r.from.y}" x2="${r.x}" y2="${r.y}" stroke="#f29a38" stroke-width=".06" stroke-dasharray=".22 .16" opacity=".85" id="trail"/>`;
+ ex+=`<circle cx="${r.from.x}" cy="${r.from.y}" r=".26" fill="#0b1628" stroke="#fff" stroke-width=".07"/>`;
+ if(r.serve) ex+=`<text x="${r.from.x}" y="${r.from.y+.7}" text-anchor="middle" font-size=".34" fill="#fff" font-weight="700">Aufschlag</text>`;
+ ex+=`<g id="sh">${R.landed?shuttleTop(r.x,r.y,ang):''}</g>`;
+ if(R.landed){
+  const cx=8.45,cy=2.5,rad=1.75,k=rad/.6;
+  ex+=`<clipPath id="lc"><circle cx="${cx}" cy="${cy}" r="${rad}"/></clipPath>
+  <g clip-path="url(#lc)"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${-r.x} ${-r.y})"><use href="#courtG"/>
+  ${R.answered?`<rect x="${z.x0}" y="${z.y0}" width="${z.x1-z.x0}" height="${z.y1-z.y0}" fill="url(#hatch)" stroke="#ffd23f" stroke-width=".07"/>`:''}
+  ${shuttleTop(r.x,r.y,ang)}</g></g>
+  <circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#0b1628" stroke-width=".12"/>
+  <text x="${cx}" y="${cy+rad+.55}" text-anchor="middle" font-size=".42" fill="#2a1d0e" font-weight="700">Lupe (3× größer)</text>`;
+ }
+ $('stage').innerHTML=svgCourt(ex,true);
+}
+function flyLanding(){
+ const r=R.cur,t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1000;
+ const ang=Math.atan2(r.y-r.from.y,r.x-r.from.x)*180/Math.PI;
+ cancelAnimationFrame(anim);
+ const step=now=>{
+  const t=Math.min(1,(now-t0)/D),x=r.from.x+(r.x-r.from.x)*t,y=r.from.y+(r.y-r.from.y)*t,s=1+1.3*Math.sin(Math.PI*t);
+  const g=document.querySelector('#sh'); if(!g)return;
+  g.innerHTML=`<ellipse cx="${x}" cy="${y}" rx=".16" ry=".09" fill="rgba(0,0,0,.35)"/>`+shuttleTop(x,y-.9*Math.sin(Math.PI*t),ang,s);
+  if(t<1)anim=requestAnimationFrame(step);else{R.landed=true;drawLanding();renderPanel()}
+ };
+ anim=requestAnimationFrame(step);
+}
+
+/* ---------- Level 3: Aufschlag ---------- */
+function genServe(){
+ const own=ri(0,20),opp=ri(0,20);
+ return {typ:3,own,opp,step:1,stand:null,ziel:null};
+}
+function drawServe(){
+ const r=R.cur;let ex='';
+ const zone=(id,x,y,w,h,lab)=>`<g class="tap" tabindex="0" role="button" aria-label="${lab}" data-z="${id}"><rect class="tz" x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(255,255,255,.04)"/></g>`;
+ if(r.step===1&&!R.answered){ex+=zone('L',0,NET+SS,W/2,L-NET-SS,'linkes Aufschlagfeld bei dir')+zone('R',W/2,NET+SS,W/2,L-NET-SS,'rechtes Aufschlagfeld bei dir');}
+ if(r.step===2&&!R.answered){ex+=zone('GL',0,0,W/2,NET-SS,'Feld oben links')+zone('GR',W/2,0,W/2,NET-SS,'Feld oben rechts');}
+ const sx=r.stand==='L'?1.6:4.5;
+ if(R.answered){
+  const korr=r.own%2===0?'R':'L',zx=korr==='R'?SI:W/2,ox=korr==='R'?4.5:1.6;
+  ex+=`<rect x="${korr==='R'?W/2:SI}" y="${NET+SS}" width="${W/2-SI}" height="${L-NET-SS}" fill="url(#hatch)" opacity=".55"/>`;
+  ex+=`<rect x="${zx}" y="0" width="${W/2-SI}" height="${NET-SS}" fill="url(#hatch)" stroke="#ffd23f" stroke-width=".07"/>`;
+  ex+=`<line x1="${ox}" y1="10.3" x2="${korr==='R'?1.7:4.4}" y2="2.6" stroke="#ffd23f" stroke-width=".08" stroke-dasharray=".25 .15" marker-end="url(#ah)"/>`;
+ }
+ if(r.stand){ex+=`<circle cx="${sx}" cy="10.3" r=".28" fill="#0b1628" stroke="#fff" stroke-width=".08"/><text x="${sx}" y="11.05" text-anchor="middle" font-size=".36" fill="#fff" font-weight="700">Du</text>`;}
+ if(r.ziel){const tx=r.ziel==='GL'?1.7:4.4;ex+=shuttleTop(tx,2.6,-90,1.2);}
+ $('stage').innerHTML=svgCourt(ex,false);
+ document.querySelectorAll('.tap').forEach(g=>{const f=()=>tapServe(g.dataset.z);g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+}
+function tapServe(z){
+ const r=R.cur;if(R.answered)return;
+ if(r.step===1){r.stand=z;r.step=2;drawServe();renderPanel();return}
+ r.ziel=z;const korrS=r.own%2===0?'R':'L',korrZ=korrS==='R'?'GL':'GR';
+ const ok=r.stand===korrS&&r.ziel===korrZ;
+ const gerade=r.own%2===0;
+ let why=`Du hast ${r.own} Punkte. ${r.own===0?'0 zählt als gerade':r.own+' ist '+(gerade?'gerade':'ungerade')} → von ${gerade?'rechts':'links'}. Dann diagonal ins Feld schräg gegenüber (${gerade?'oben links':'oben rechts'}).`;
+ if(S.niv===2&&r.stand!==korrS)why+=' Achtung: Es zählen nur deine eigenen Punkte, nicht die des Gegners.';
+ if(r.stand===korrS&&r.ziel!==korrZ)why='Richtige Seite, aber nicht diagonal. '+why;
+ finish(ok,why);drawServe();
+}
+
+/* ---------- Level 1: Punkte ---------- */
+function satzEnde(a,b){return a===30||b===30||((a>=21||b>=21)&&Math.abs(a-b)>=2)}
+function genScore(){
+ let a,b;
+ if(S.niv===2&&Math.random()<.6){const base=pick([20,20,21,23,26,28,29]);a=base;b=base+pick([0,0,-1,1]);if(a>29)a=29;if(b>29)b=29;if(b<0)b=0}
+ else{do{a=ri(15,20);b=ri(9,20)}while(satzEnde(a,b))}
+ if(satzEnde(a,b)){a=20;b=20}
+ const w=pick(['A','B']),na=a+(w==='A'?1:0),nb=b+(w==='B'?1:0),end=satzEnde(na,nb);
+ const lab=(x,y,e)=>`${x}:${y} – ${e?'Satz vorbei':'weiterspielen'}`;
+ const korrekt=lab(na,nb,end);
+ const opts=[korrekt,lab(na,nb,!end),lab(a+(w==='B'?1:0),b+(w==='A'?1:0),end)];
+ let why;
+ if(na===30||nb===30)why='Bei 29:29 gewinnt der nächste Punkt (30:29) → Satz vorbei.';
+ else if(end)why=`${Math.max(na,nb)} Punkte und 2 Punkte Vorsprung → Satz vorbei.`;
+ else if(Math.max(na,nb)<21)why='Noch keine Seite hat 21 Punkte → weiterspielen.';
+ else why='Nur 1 Punkt Vorsprung → weiterspielen, bis eine Seite 2 Punkte vorne ist.';
+ return {typ:1,q:`Stand ${a}:${b}. Spieler ${w} gewinnt den Ballwechsel. Wie geht es weiter?`,opts:shuffle(opts),ok:korrekt,why,board:{a,b,sa:0,sb:0,serve:a>=b?'A':'B'}};
+}
+const FIX1={1:[
+ {q:'B schlägt den Ball ins Aus. Wer bekommt den Punkt?',opts:['A bekommt den Punkt','B bekommt den Punkt','Niemand, der Ballwechsel wird wiederholt'],why:'Wer einen Fehler macht, gibt dem Gegner einen Punkt.',board:{a:8,b:6,sa:0,sb:0,serve:'B'}},
+ {q:'B hat aufgeschlagen, aber A gewinnt den Ballwechsel. Was passiert?',opts:['A bekommt einen Punkt und schlägt als Nächstes auf','A bekommt keinen Punkt, nur den Aufschlag','B schlägt noch einmal auf'],why:'Jeder Ballwechsel bringt einen Punkt. Wer den Ballwechsel gewinnt, hat den nächsten Aufschlag.',board:{a:12,b:13,sa:0,sb:0,serve:'B'}},
+ {q:'A hat den 1. Satz gewonnen. B hat den 2. Satz gewonnen. Ist das Spiel vorbei?',opts:['Nein, es gibt einen 3. Satz','Ja, unentschieden','Ja, der Spieler mit mehr Punkten gewinnt'],why:'Wer 2 Sätze gewinnt, gewinnt das Spiel. Bei 1:1 entscheidet der 3. Satz.',board:{a:0,b:0,sa:1,sb:1,serve:'A'}},
+ {q:'Stand 21:19 für A. Ist der Satz vorbei?',opts:['Ja, 21 Punkte und 2 Punkte Vorsprung','Nein, man braucht 3 Punkte Vorsprung','Nein, man spielt bis 25'],why:'Wer zuerst 21 Punkte hat, gewinnt den Satz. Du brauchst 2 Punkte Vorsprung (z. B. 21:19).',board:{a:21,b:19,sa:0,sb:0,serve:'A'}}],
+2:[
+ {q:'3. Satz, A führt 11:8. Was passiert jetzt?',opts:['Seitenwechsel','Pause ohne Seitenwechsel','Nichts, weiterspielen'],why:'Im 3. Satz wechselt ihr zusätzlich die Seite, wenn eine Seite 11 Punkte hat.',board:{a:11,b:8,sa:1,sb:1,serve:'A'}},
+ {q:'Doppel: Euer Aufschläger gewinnt den Punkt. Was passiert?',opts:['Er wechselt die Seite (rechts ↔ links) und schlägt wieder auf','Sein Partner schlägt auf','Alle bleiben stehen, der Gegner schlägt auf'],why:'Doppel: Punkt gewonnen → der Aufschläger wechselt die Seite und schlägt wieder auf.',board:{a:6,b:4,sa:0,sb:0,serve:'A'}},
+ {q:'Doppel: Ihr verliert den Ballwechsel bei eigenem Aufschlag. Was passiert?',opts:['Alle bleiben stehen, der Gegner schlägt auf','Ihr wechselt beide die Seite','Der Partner schlägt jetzt auf'],why:'Doppel: Punkt verloren → alle bleiben stehen, der Gegner schlägt auf.',board:{a:6,b:5,sa:0,sb:0,serve:'B'}},
+ {q:'Ihr seid unsicher, ob der Ball drin war. Was ist fair?',opts:['Ballwechsel wiederholen','Der Aufschläger bekommt den Punkt','Wer lauter ruft, hat recht'],why:'Fair Play: Unsicher, ob der Ball drin war? Ballwechsel wiederholen.',board:{a:14,b:14,sa:0,sb:0,serve:'A'}},
+ {q:'Bis wie viele Punkte spielen wir im Unterricht?',opts:['Bis 21','Bis 15, wie die Profis ab 2027','Bis 11'],why:'Neu bei den Profis ab 04.01.2027: Satz bis 15 Punkte (höchstens 21). Bei uns zählen wir bis 21.',board:{a:15,b:12,sa:0,sb:0,serve:'A'}}]};
+function genFix1(used){
+ const pool=S.niv===1?FIX1[1]:FIX1[1].concat(FIX1[2],FIX1[2]);
+ let f;do{f=pick(pool)}while(used.has(f.q)&&used.size<pool.length);used.add(f.q);
+ return {typ:1,q:f.q,opts:shuffle(f.opts),ok:f.opts[0],why:f.why,board:f.board};
+}
+function drawBoard(){
+ const b=R.cur.board;
+ const dot=(n,x)=>[0,1].map(i=>`<circle cx="${x+i*7}" cy="78" r="2.6" fill="${i<n?'#ffd23f':'none'}" stroke="#ffd23f" stroke-width="1"/>`).join('');
+ const serve=x=>`<g transform="translate(${x} 48) rotate(-90) scale(9)"><path d="M-.06,-.12 L-.42,-.2 L-.42,.2 L-.06,.12z" fill="#fff"/><circle r=".13" fill="#f29a38"/></g>`;
+ $('stage').innerHTML=`<svg class="wide" viewBox="0 0 160 100" role="img" aria-label="Anzeigetafel ${b.a} zu ${b.b}">
+ <rect width="160" height="100" fill="#0b1628"/><rect x="10" y="10" width="140" height="80" rx="6" fill="#151a22" stroke="#3a4558" stroke-width="2"/>
+ <text x="45" y="28" text-anchor="middle" font-size="9" fill="#c2cbe0" font-weight="700">SPIELER A</text>
+ <text x="115" y="28" text-anchor="middle" font-size="9" fill="#c2cbe0" font-weight="700">SPIELER B</text>
+ ${b.serve==='A'?serve(17):serve(143)}
+ <text x="45" y="66" text-anchor="middle" font-size="36" fill="#ffd23f" font-weight="700" font-family="Atkinson Hyperlegible,Verdana">${b.a}</text>
+ <text x="80" y="62" text-anchor="middle" font-size="22" fill="#ffd23f">:</text>
+ <text x="115" y="66" text-anchor="middle" font-size="36" fill="#ffd23f" font-weight="700" font-family="Atkinson Hyperlegible,Verdana">${b.b}</text>
+ <text x="22" y="80" font-size="6" fill="#c2cbe0">Sätze</text>${dot(b.sa,44)}<text x="92" y="80" font-size="6" fill="#c2cbe0">Sätze</text>${dot(b.sb,114)}
+ </svg>`;
+}
+
+/* ---------- Level 4: Seitenansicht ---------- */
+const FL=80,NX=80,NT=50,HIP=61,H115=57.7;
+function fig(x0,pose,dir=1,lab=''){
+ const hipY=62,sh=50,hd=45.5;
+ let hand,rk;
+ const P={ready:[[6,40],-65],low:[[7,64],25],high:[[8,47],-20],reach:[[13,44],-15],net:[[9,52],10],follow:[[9,58],35],toss:[[7,64],25]};
+ [hand,rk]=P[pose]||P.ready;
+ const hx=x0+dir*hand[0],hy=hand[1],a=(dir===1?rk:180-rk)*Math.PI/180;
+ const rx=hx+Math.cos(a)*8,ry=hy+Math.sin(a)*8,ang=Math.atan2(ry-hy,rx-hx)*180/Math.PI;
+ const k='#14233f';
+ return `<g stroke="${k}" stroke-width="2.2" stroke-linecap="round" fill="none">
+ <line x1="${x0}" y1="${sh}" x2="${x0}" y2="${hipY}"/><polyline points="${x0-4*dir},${FL} ${x0-1*dir},${hipY+9} ${x0},${hipY}"/><polyline points="${x0+5*dir},${FL} ${x0+3*dir},${hipY+9} ${x0},${hipY}"/>
+ <polyline points="${x0},${sh+1} ${(x0+hx)/2+(-2*dir)},${(sh+hy)/2+2} ${hx},${hy}"/><polyline points="${x0},${sh+1} ${x0+4*dir},${sh+7} ${x0+6*dir},${sh+11}"/>
+ <circle cx="${x0}" cy="${hd}" r="3.4" fill="#ffffff"/></g>
+ <line x1="${hx}" y1="${hy}" x2="${hx+(rx-hx)*.55}" y2="${hy+(ry-hy)*.55}" stroke="#1f5fbf" stroke-width="1.4"/>
+ <ellipse cx="${rx}" cy="${ry}" rx="3.6" ry="2.4" transform="rotate(${ang} ${rx} ${ry})" fill="rgba(31,95,191,.18)" stroke="#1f5fbf" stroke-width="1.3"/>
+ ${lab?`<text x="${x0}" y="${FL+8}" text-anchor="middle" font-size="5" fill="#2a1d0e" stroke="none">${lab}</text>`:''}`;
+}
+function shSide(x,y,ang,s=1){return `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})"><path d="M-1,-1.6 L-4.6,-2.4 L-4.6,2.4 L-1,1.6z" fill="#fff" stroke="#22324f" stroke-width=".4"/><circle r="1.5" fill="#f29a38" stroke="#5a3300" stroke-width=".4"/></g>`}
+const SC=[
+ {n:1,f:true,cap:'Der Ball landet hinter der hinteren Linie des Gegners.',why:'Der Ball landet im Aus.',figs:[[40,'ready']],path:[[52,32],[110,-10],[152,FL-1.5]],mark:[152,FL,'Aus']},
+ {n:1,f:true,cap:'Dein Schlag fliegt flach ins Netz und fällt auf deine Seite.',why:'Der Ball fliegt ins Netz → Fehler.',figs:[[40,'ready']],path:[[52,32],[68,44],[79,58],[77,70],[75,FL-1.5]],mark:[79,58,'Netz']},
+ {n:1,f:true,ceil:true,cap:'Der Ball berührt die Hallendecke und fällt dann ins Feld des Gegners.',why:'Der Ball berührt Decke oder Wand → Fehler.',figs:[[40,'ready']],path:[[52,32],[62,14],[70,6],[90,30],[112,FL-1.5]],mark:[70,6,'Decke']},
+ {n:1,f:true,cap:'Der Ball des Gegners trifft dich am Bauch.',why:'Der Ball berührt deinen Körper → Fehler.',figs:[[40,'ready'],[120,'ready',-1]],path:[[108,32],[80,20],[41,56]],mark:[41,56,'Körper']},
+ {n:1,f:true,cap:'Du triffst den Ball, er springt vom Schläger hoch, du schlägst ihn noch einmal rüber.',why:'Du schlägst den Ball zweimal → Fehler.',figs:[[40,'ready']],path:[[52,32],[54,20],[53,31],[100,-5],[132,FL-1.5]],mark:[53,31,'2×']},
+ {n:1,f:true,cap:'Beim Schlag am Netz berührt dein Schläger das Netz.',why:'Du berührst das Netz mit Schläger oder Körper → Fehler.',figs:[[68,'net']],path:[[78,40],[95,30],[115,FL-1.5]],mark:[79,55,'Netz berührt']},
+ {n:1,f:true,hip:'Hüfthöhe',cap:'Aufschlag: Du triffst den Ball über Hüfthöhe.',why:'Triff den Ball beim Aufschlag unter Hüfthöhe → so ist es ein Fehler.',figs:[[40,'high']],path:[[56,45],[95,10],[118,FL-1.5]],mark:[56,45,'zu hoch']},
+ {n:1,f:true,hip:'Hüfthöhe',cap:'Aufschlag: Du wirfst den Ball hoch und schlägst ihn dann von unten.',why:'Nicht hochwerfen: Lass den Ball aus der Hand fallen.',figs:[[40,'toss']],path:[[46,58],[46,36],[47,64],[90,22],[116,FL-1.5]],mark:[46,36,'geworfen']},
+ {n:1,f:false,hip:'Hüfthöhe',cap:'Aufschlag von unten: Du lässt den Ball fallen und triffst ihn unter Hüfthöhe. Er landet diagonal im richtigen Feld.',why:'Richtig aufgeschlagen: von unten nach oben, unter Hüfthöhe, diagonal.',figs:[[40,'low']],path:[[50,67],[90,18],[118,FL-1.5]],mark:[118,FL,'drin']},
+ {n:1,f:false,cap:'Der Aufschlag streift die Netzkante und landet im richtigen Feld.',why:'Der Ball darf die Netzkante berühren, wenn er im richtigen Feld landet.',figs:[[40,'low']],path:[[50,67],[66,44],[80,49.5],[96,58],[112,FL-1.5]],mark:[80,50,'Netzkante']},
+ {n:1,f:false,cap:'Der Ball landet genau auf der hinteren Linie des Gegners.',why:'Linie = drin! Die Linie gehört zum Feld.',figs:[[40,'ready']],path:[[52,32],[110,-10],[145,FL-1.5]],mark:[145,FL,'Linie']},
+ {n:2,f:false,cap:'Du triffst den Ball auf deiner Seite. Danach schwingt dein Schläger über das Netz.',why:'Erlaubt: Nach dem Schlag darf der Schläger über das Netz ausschwingen (Ball auf deiner Seite getroffen).',figs:[[68,'follow']],path:[[76,46],[95,40],[118,FL-1.5]],mark:[76,46,'Treffpunkt: deine Seite']},
+ {n:2,f:true,cap:'Du greifst über das Netz und triffst den Ball auf der Seite des Gegners.',why:'Du greifst über das Netz und schlägst den Ball auf der Seite des Gegners → Fehler.',figs:[[70,'reach']],path:[[110,20],[95,30],[88,40],[60,FL-1.5]],mark:[88,40,'Gegnerseite']},
+ {n:2,f:true,cap:'Doppel: Dein Partner schlägt den Ball zu dir, dann schlägst du ihn rüber.',why:'Im Doppel: nur ein Schlag pro Seite → Fehler.',figs:[[28,'ready',1,'Partner'],[54,'ready',1,'Du']],path:[[40,32],[52,14],[64,33],[100,0],[130,FL-1.5]],mark:[64,33,'2. Schlag']},
+ {n:2,f:false,hip:'1,15 m',cap:'Aufschlag: Der ganze Ball ist beim Treffen unter 1,15 m.',why:'Genau: Der ganze Ball muss beim Treffen unter 1,15 m sein → so ist es richtig.',figs:[[40,'low']],path:[[50,67],[90,18],[118,FL-1.5]],mark:[50,67,'unter 1,15 m']},
+ {n:2,f:true,hip:'1,15 m',cap:'Aufschlag: Der Ball ist beim Treffen höher als 1,15 m.',why:'Der ganze Ball muss beim Treffen unter 1,15 m sein → Fehler.',figs:[[40,'high']],path:[[56,45],[95,10],[118,FL-1.5]],mark:[56,45,'über 1,15 m']}];
+function genFault(used){
+ const pool=SC.filter(s=>s.n<=S.niv);
+ let s;do{s=pick(pool)}while(used.has(s.cap)&&used.size<pool.length);used.add(s.cap);
+ return {typ:4,s};
+}
+function sideBase(s){
+ return `<rect width="160" height="100" fill="#d8dde6"/>${s.ceil?'<rect width="160" height="5" fill="#3a4558"/><text x="4" y="12" font-size="5" fill="#3a4558">Decke</text>':''}
+ <rect y="${FL}" width="160" height="20" fill="var(--wood)"/><rect x="14" y="${FL}" width="132" height="2.4" fill="var(--mat)"/>
+ <rect x="14" y="${FL-.2}" width="1.2" height="2.8" fill="#fff"/><rect x="144.8" y="${FL-.2}" width="1.2" height="2.8" fill="#fff"/>
+ <text x="15" y="${FL+9}" font-size="4.6" fill="#2a1d0e">Linie</text><text x="146" y="${FL+9}" font-size="4.6" fill="#2a1d0e" text-anchor="end">Linie</text>
+ <rect x="${NX-.8}" y="${NT}" width="1.6" height="${FL-NT}" fill="#0b1628"/>
+ <rect x="${NX-3}" y="${NT}" width="6" height="12" fill="rgba(11,22,40,.25)" stroke="#0b1628" stroke-width=".5"/>
+ <line x1="${NX-3}" y1="${NT}" x2="${NX+3}" y2="${NT}" stroke="#fff" stroke-width="1.2"/>
+ ${s.hip?`<line x1="20" y1="${s.hip==='1,15 m'?H115:HIP}" x2="70" y2="${s.hip==='1,15 m'?H115:HIP}" stroke="#d9822b" stroke-width="1" stroke-dasharray="3 2"/><text x="21" y="${(s.hip==='1,15 m'?H115:HIP)-2}" font-size="4.6" fill="#7a3d00" font-weight="700">${s.hip}</text>`:''}`;
+}
+function pathPts(p){ // weiche Kurve durch Punkte (Catmull-Rom)
+ const out=[];for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+  for(let t=0;t<1;t+=.05){const t2=t*t,t3=t2*t;
+   out.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+             .5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}
+ out.push(p[p.length-1]);return out;
+}
+function drawFault(prog){
+ const s=R.cur.s,pts=pathPts(s.path),n=Math.max(1,Math.round(pts.length*prog));
+ const vis=pts.slice(0,n),last=vis[vis.length-1],prev=vis[Math.max(0,vis.length-2)];
+ const ang=Math.atan2(last[1]-prev[1],last[0]-prev[0])*180/Math.PI;
+ let ex=sideBase(s)+s.figs.map(f=>fig(f[0],f[1],f[2]||1,f[3]||'')).join('');
+ ex+=`<polyline points="${vis.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#d9822b" stroke-width="1" stroke-dasharray="2.4 1.8"/>`;
+ ex+=shSide(last[0],last[1],ang+180,.9);
+ if(prog>=1&&s.mark){const [mx,my,ml]=s.mark;ex+=`<circle cx="${mx}" cy="${my}" r="4.5" fill="none" stroke="#0b1628" stroke-width="1.2" stroke-dasharray="2 1.5"/><text x="${Math.min(150,Math.max(10,mx))}" y="${my<20?my+12:my-7}" text-anchor="middle" font-size="5.2" font-weight="700" fill="#0b1628" paint-order="stroke" stroke="#d8dde6" stroke-width="2.5">${ml}</text>`;}
+ $('stage').innerHTML=`<svg class="wide" viewBox="0 0 160 100" role="img" aria-label="Szene von der Seite: ${s.cap}">${ex}</svg>`;
+}
+function playFault(){
+ const t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1500;cancelAnimationFrame(anim);
+ const step=now=>{const t=Math.min(1,(now-t0)/D);drawFault(t);if(t<1)anim=requestAnimationFrame(step);else{R.landed=true;renderPanel()}};
+ anim=requestAnimationFrame(step);
+}
+
+/* ---------- Ablauf ---------- */
+function newRound(level){
+ S.level=level;R={level,i:0,score:0,res:[],used:new Set(),answered:false,landed:false,done:false,cur:null};nextQ(true);
+}
+function makeQ(){
+ const l=R.level;
+ if(l===1)return R.i%2===0?genScore():genFix1(R.used);
+ if(l===2)return genLanding();
+ if(l===3)return genServe();
+ return genFault(R.used);
+}
+function nextQ(first){
+ if(!first)R.i++;
+ if(R.i>=RUNDEN){R.done=true;const st=stars(R.score);if(st>S.best[S.niv][R.level])S.best[S.niv][R.level]=st;save();renderAll();return}
+ R.answered=false;R.landed=false;R.cur=makeQ();renderAll();
+}
+function stars(sc){return sc>=6?3:sc>=4?2:sc>=2?1:0}
+function finish(ok,why){R.answered=true;R.ok=ok;R.why=why;if(ok)R.score++;R.res.push(ok);renderPanel();}
+function answerMC(opt){if(R.answered)return;const c=R.cur;finish(opt===c.ok,c.why);R.chosen=opt;renderPanel();}
+function answerLanding(drin){if(R.answered||!R.landed)return;const c=R.cur;finish(drin===c.inn,c.why);R.chosen=drin;drawLanding();renderPanel();}
+function answerFault(f){if(R.answered||!R.landed)return;const c=R.cur.s;finish(f===c.f,c.why);R.chosen=f;renderPanel();}
+
+function save(){store.set({niv:S.niv,best:S.best});}
+function renderTabs(){
+ $('tabs').innerHTML=LEVELS.map(l=>{const b=S.best[S.niv][l.id];return `<button class="tab" role="tab" aria-selected="${l.id===S.level}" data-l="${l.id}"><b>${l.name}</b><span>${'★'.repeat(b)}${'☆'.repeat(3-b)} · ${l.kurz}</span></button>`}).join('');
+ $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cancelAnimationFrame(anim);newRound(+b.dataset.l)});
+ const tot=Object.values(S.best[S.niv]).reduce((a,b)=>a+b,0);
+ $('total').textContent=`⭐ ${tot} / 12`;
+ $('n1').setAttribute('aria-pressed',S.niv===1);$('n2').setAttribute('aria-pressed',S.niv===2);
+}
+function renderStage(){
+ if(R.done){const tot=Object.values(S.best[S.niv]).reduce((a,b)=>a+b,0);
+  $('stage').innerHTML=`<svg class="wide" viewBox="0 0 160 100" role="img" aria-label="Level geschafft"><rect width="160" height="100" fill="#0b1628"/>${[...Array(28)].map((_,i)=>`<circle cx="${(i*37)%160}" cy="${(i*53)%100}" r="${.6+(i%3)*.4}" fill="#ffd23f" opacity=".5"/>`).join('')}
+  ${shSide(80,40,-60,3)}<text x="80" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd23f">${'★'.repeat(stars(R.score))}${'☆'.repeat(3-stars(R.score))}</text><text x="80" y="90" text-anchor="middle" font-size="6" fill="#c2cbe0">${R.score} von ${RUNDEN} richtig · gesamt ${tot} / 12 Sterne</text></svg>`;return}
+ const c=R.cur;
+ if(c.typ===1)drawBoard();
+ else if(c.typ===2){drawLanding();if(!R.landed)flyLanding()}
+ else if(c.typ===3)drawServe();
+ else{if(R.landed)drawFault(1);else playFault()}
+}
+function spick(){const k=KARTE[R.level];return `<details><summary>Regelkarte ${LEVELS[R.level-1].name}</summary><ul>${k.b.map(t=>`<li>★ ${t}</li>`).join('')}${S.niv===2?k.p.map(t=>`<li class="pro">★★ ${t}</li>`).join(''):''}</ul></details>`}
+function renderPanel(){
+ const p=$('panel');
+ if(R.done){
+  const tot=Object.values(S.best[S.niv]).reduce((a,b)=>a+b,0),alle=Object.values(S.best[S.niv]).every(v=>v>0);
+  const nextL=R.level%4+1;
+  p.innerHTML=`<div class="end"><div class="stars">${'★'.repeat(stars(R.score))}${'☆'.repeat(3-stars(R.score))}</div>
+  <p class="q">${LEVELS[R.level-1].name}: ${R.score} von ${RUNDEN} richtig</p>
+  <p class="hint">${R.score>=6?'Perfekt! Du kennst die Regeln.':R.score>=4?'Gut! Schau dir die Fehler noch einmal auf der Regelkarte an.':'Lies die Regelkarte unten und versuch es noch einmal.'}</p></div>
+  ${alle?`<div class="ausweis"><h3>🏸 Schiedsrichter-Ausweis ${S.niv===2?'★★':'★'}</h3><span>Alle 4 Level geschafft · ${tot} von 12 Sternen</span><span>Name: ______________________</span><span>Zeig das deiner Lehrkraft.</span></div>`:''}
+  <div class="answers two"><button class="btn" id="again">Nochmal</button><button class="btn" id="goon">Weiter zu ${LEVELS[nextL-1].name}</button></div>${spick()}`;
+  $('again').onclick=()=>newRound(R.level);$('goon').onclick=()=>newRound(nextL);return}
+ const c=R.cur;
+ const dots=`<span class="dots" aria-label="Fortschritt">${[...Array(RUNDEN)].map((_,i)=>`<i class="${R.res[i]===true?'ok':R.res[i]===false?'no':''}" title="${R.res[i]===true?'richtig':R.res[i]===false?'falsch':''}"></i>`).join('')}</span>`;
+ let h=`<div class="meta"><span>Frage ${R.i+1} von ${RUNDEN}</span>${dots}</div>`;
+ if(c.typ===1){
+  h+=`<p class="q">${c.q}</p><div class="answers">${c.opts.map((o,i)=>`<button class="btn${R.answered?(o===c.ok?' right':o===R.chosen?' wrong':''):''}" data-i="${i}" ${R.answered?'disabled':''}>${R.answered&&o===c.ok?'✓ ':R.answered&&o===R.chosen?'✗ ':''}${o}</button>`).join('')}</div>`;
+ } else if(c.typ===2){
+  h+=`<div><span class="mode">${MODE_TXT[c.m]}</span> <span class="hint" style="display:inline">Feld: ${MODE_FORM[c.m]}</span></div>
+  <p class="q">${R.landed?'Der Federball ist gelandet. Drin oder aus?':'Pass auf, wo der Federball landet …'}</p>
+  <div class="answers two"><button class="btn${R.answered&&R.chosen===true?(R.ok?' right':' wrong'):''}" id="drin" ${R.answered||!R.landed?'disabled':''}>✓ Drin</button><button class="btn${R.answered&&R.chosen===false?(R.ok?' right':' wrong'):''}" id="aus" ${R.answered||!R.landed?'disabled':''}>✗ Aus</button></div>
+  ${R.landed&&!R.answered?'<p class="hint">Tipp: In der Lupe siehst du genau, ob der Ball die Linie berührt.</p>':''}`;
+ } else if(c.typ===3){
+  h+=`<p class="q">${S.niv===2?`Spielstand: Gegner ${c.opp} · Du ${c.own}. Du schlägst auf (Einzel).`:`Du hast ${c.own} Punkte und schlägst auf (Einzel).`}</p>
+  <p class="hint">${R.answered?'':c.step===1?'Schritt 1: Tipp auf das Feld unten, in dem du stehst.':'Schritt 2: Tipp auf das Feld oben, in das du aufschlägst.'}</p>
+  ${S.niv===1&&!R.answered?'<p class="hint">Merke: gerade → rechts, ungerade → links.</p>':''}`;
+ } else {
+  const s=c.s;
+  h+=`<p class="q">${s.cap}</p><p class="hint">${R.landed?'Ist das ein Fehler?':'Schau dir die Szene an …'}</p>
+  <div class="answers two"><button class="btn${R.answered&&R.chosen===true?(R.ok?' right':' wrong'):''}" id="fja" ${R.answered||!R.landed?'disabled':''}>✗ Fehler</button><button class="btn${R.answered&&R.chosen===false?(R.ok?' right':' wrong'):''}" id="fnein" ${R.answered||!R.landed?'disabled':''}>✓ Kein Fehler</button></div>
+  ${R.landed&&!R.answered?'<button class="btn" id="replay" style="align-self:flex-start">↻ Szene nochmal</button>':''}`;
+ }
+ if(R.answered)h+=`<div class="fb ${R.ok?'ok':'no'}"><strong>${R.ok?'✓ Richtig!':'✗ Leider falsch.'}</strong>${R.why}</div><button class="next" id="next">${R.i+1<RUNDEN?'Nächste Frage →':'Ergebnis ansehen →'}</button>`;
+ h+=spick();
+ p.innerHTML=h;
+ p.querySelectorAll('.answers .btn[data-i]').forEach(b=>b.onclick=()=>answerMC(c.opts[+b.dataset.i]));
+ if($('drin')){$('drin').onclick=()=>answerLanding(true);$('aus').onclick=()=>answerLanding(false)}
+ if($('fja')){$('fja').onclick=()=>answerFault(true);$('fnein').onclick=()=>answerFault(false)}
+ if($('replay'))$('replay').onclick=()=>{R.landed=false;renderPanel();playFault()};
+ if($('next')){$('next').onclick=()=>nextQ(false);}
+}
+function renderAll(){renderTabs();renderStage();renderPanel();}
+
+$('n1').onclick=()=>{if(S.niv!==1){S.niv=1;save();cancelAnimationFrame(anim);newRound(S.level)}};
+$('n2').onclick=()=>{if(S.niv!==2){S.niv=2;save();cancelAnimationFrame(anim);newRound(S.level)}};
+
+function start(d){
+ const st=(d&&d.best)?d:store.get();
+ if(st&&st.best){S.best=st.best;S.niv=st.niv===2?2:1}
+ newRound(d&&d.level?d.level:2);
+}
+window.claude?.hot?.snapshot?.(()=>({niv:S.niv,best:S.best,level:S.level}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
