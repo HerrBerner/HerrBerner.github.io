@@ -626,7 +626,7 @@ function renderFach(f){
         '<div class="tags">'+u.niveau.map(n=>'<span class="tag'+(n==='sprinter'?' spr':'')+'">'+(n==='sprinter'?'Sprinter':'Basis')+'</span>').join('')+
         (u.dauer?'<span class="tag" style="background:#fff;border-color:var(--line);color:var(--muted)">'+esc(u.dauer)+'</span>':'')+'</div></div>'+
         '<a class="btn" href="'+esc(u.url)+'">Übung starten</a>'+
-        '<p class="small muted" style="grid-column:1/-1">Du kannst die Übung so oft neu starten, wie du möchtest. Über „Zurück zur Lehrerseite“ kommst du wieder hierher.</p></article>').join('')+'</div>';
+        '<p class="small muted" style="grid-column:1/-1">Du kannst die Übung so oft neu starten, wie du möchtest.</p></article>').join('')+'</div>';
     }else if(alle.length){
       h+='<div class="empty" style="margin-top:0">Für dieses Niveau gibt es noch keine Übung. Wähle oben das andere Niveau.</div>';
     }else{
